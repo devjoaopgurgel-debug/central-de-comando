@@ -1,0 +1,83 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-healthy: var(--healthy);
+  --color-attention: var(--attention);
+  --color-critical: var(--critical);
+  --color-information: var(--information);
+
+  --radius-control: 0.375rem;
+  --radius-panel: 0.625rem;
+  --radius-dialog: 0.875rem;
+
+  --shadow-low: 0 1px 2px rgb(32 37 34 / 0.08);
+  --shadow-overlay: 0 18px 50px rgb(32 37 34 / 0.2);
+}
+
+:root {
+  --canvas: #f1eee7;
+  --surface: #fbfaf7;
+  --surface-muted: #e9e5dc;
+  --ink: #202522;
+  --ink-muted: #6a6c66;
+  --line: #d8d3c8;
+  --primary: #326655;
+  --primary-hover: #285446;
+  --primary-soft: #e0ebe5;
+  --sidebar: #222824;
+  --sidebar-muted: #aeb6af;
+  --healthy: #357052;
+  --attention: #9a641f;
+  --critical: #aa4d40;
+  --information: #3f6d79;
+  --focus: #79a694;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #bed4ca;
+  color: var(--ink);
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+:where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+}

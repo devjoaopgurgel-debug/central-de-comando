@@ -1,0 +1,90 @@
+"use client";
+
+import { ArrowRight, LoaderCircle, LockKeyhole } from "lucide-react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { loginAction } from "@/app/(auth)/login/actions";
+import { initialLoginFormState } from "@/app/(auth)/login/login-form-state";
+
+function SubmitButton({ disabled }: { disabled: boolean }) {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button
+      className="mt-1 w-full"
+      disabled={disabled || pending}
+      icon={
+        pending ? (
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+        ) : (
+          <ArrowRight aria-hidden="true" className="size-4" />
+        )
+      }
+      type="submit"
+    >
+      {pending ? "Entrando…" : "Entrar"}
+    </Button>
+  );
+}
+
+export function LoginForm({ configured }: { configured: boolean }) {
+  const [state, formAction] = useActionState(
+    loginAction,
+    initialLoginFormState,
+  );
+
+  return (
+    <form action={formAction} className="grid gap-4" noValidate>
+      <Input
+        autoCapitalize="none"
+        autoComplete="username"
+        defaultValue="Rubens"
+        disabled={!configured}
+        error={state.fieldErrors?.username?.[0]}
+        id="username"
+        label="Usuário"
+        name="username"
+        spellCheck={false}
+      />
+      <Input
+        autoComplete="current-password"
+        disabled={!configured}
+        error={state.fieldErrors?.password?.[0]}
+        id="password"
+        label="Senha"
+        name="password"
+        placeholder="Digite sua senha"
+        type="password"
+      />
+
+      {state.message ? (
+        <div
+          className="rounded-control border-critical/30 bg-[#f8e8e5] px-3 py-2.5 text-xs leading-5 text-[#7f382f]"
+          role="alert"
+        >
+          {state.message}
+        </div>
+      ) : null}
+
+      {!configured ? (
+        <div
+          className="rounded-control border-attention/30 bg-[#f8eddb] px-3 py-2.5 text-xs leading-5 text-[#70450f]"
+          role="status"
+        >
+          Configure as variáveis do Supabase no servidor para habilitar o
+          acesso.
+        </div>
+      ) : null}
+
+      <SubmitButton disabled={!configured} />
+
+      <p className="text-ink-muted flex items-center justify-center gap-1.5 text-center text-[11px]">
+        <LockKeyhole aria-hidden="true" className="size-3" />
+        Sessão protegida e gerenciada pelo Supabase
+      </p>
+    </form>
+  );
+}

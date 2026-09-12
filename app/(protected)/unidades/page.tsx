@@ -1,0 +1,146 @@
+import { FilterX, Search } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ErrorState } from "@/components/ui/error-state";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
+import {
+  isStoreStatus,
+  STORE_STATUSES,
+  STORE_STATUS_META,
+  type StoreFilters,
+} from "@/modules/stores/domain/store";
+import { StoreList } from "@/modules/stores/ui/store-list";
+import { listStores } from "@/services/stores/store.service";
+
+export const metadata: Metadata = { title: "Unidades" };
+
+type UnitsPageProps = {
+  searchParams: Promise<{
+    city?: string | string[];
+    q?: string | string[];
+    status?: string | string[];
+  }>;
+};
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function UnitsPage({ searchParams }: UnitsPageProps) {
+  const params = await searchParams;
+  const query = first(params.q)?.trim();
+  const city = first(params.city)?.trim();
+  const statusValue = first(params.status);
+  const filters: StoreFilters = {
+    city: city || undefined,
+    query: query || undefined,
+    status: isStoreStatus(statusValue) ? statusValue : undefined,
+  };
+  const filtered = Boolean(filters.city || filters.query || filters.status);
+  const result = await listStores(filters);
+
+  return (
+    <main className="mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+      <PageHeader
+        description="Cadastro mestre das unidades da rede, consultado diretamente no Supabase."
+        eyebrow="Rede Rubens"
+        title="Unidades"
+      />
+
+      {result.success ? (
+        <>
+          <div className="mt-6">
+            <FilterBar
+              actions={
+                filtered ? (
+                  <Link
+                    className="text-primary hover:text-primary-hover inline-flex items-center gap-1.5 text-xs font-bold"
+                    href="/unidades"
+                  >
+                    <FilterX aria-hidden="true" className="size-3.5" />
+                    Limpar
+                  </Link>
+                ) : undefined
+              }
+              resultLabel={`${result.stores.length} de ${result.total}`}
+            >
+              <form
+                className="contents"
+                id="unit-filters"
+                method="get"
+                role="search"
+              >
+                <Input
+                  defaultValue={query}
+                  id="q"
+                  label="Buscar unidade"
+                  name="q"
+                  placeholder="Nome, código ou cidade"
+                  type="search"
+                />
+                <Select
+                  defaultValue={city ?? ""}
+                  id="city"
+                  label="Cidade"
+                  name="city"
+                >
+                  <option value="">Todas</option>
+                  {result.cities.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  defaultValue={filters.status ?? ""}
+                  id="status"
+                  label="Status"
+                  name="status"
+                >
+                  <option value="">Todos</option>
+                  {STORE_STATUSES.map((item) => (
+                    <option key={item} value={item}>
+                      {STORE_STATUS_META[item].label}
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  className="self-end"
+                  icon={<Search aria-hidden="true" className="size-4" />}
+                  type="submit"
+                >
+                  Aplicar
+                </Button>
+              </form>
+            </FilterBar>
+          </div>
+
+          <Card className="mt-3 overflow-hidden">
+            <StoreList filtered={filtered} stores={result.stores} />
+          </Card>
+        </>
+      ) : (
+        <Card className="mt-7">
+          <ErrorState
+            action={
+              <Link
+                className="rounded-control border-line bg-surface text-ink shadow-low hover:border-primary inline-flex min-h-8 items-center border px-3 text-xs font-semibold transition-colors"
+                href="/unidades"
+              >
+                Tentar novamente
+              </Link>
+            }
+            description={result.message}
+            title="Cadastro indisponível"
+          />
+        </Card>
+      )}
+    </main>
+  );
+}
