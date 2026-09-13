@@ -1,5 +1,3 @@
-export const RUBENS_USERNAME = "Rubens";
-
 export type AuthGateway = {
   signInWithPassword(input: {
     email: string;

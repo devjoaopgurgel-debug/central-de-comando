@@ -2,68 +2,77 @@
 
 ## Objetivo
 
-Manter o caminho entre dado e decisão explícito, com infraestrutura proporcional ao produto. O sistema é de uso exclusivo de Rubens: não há multi-tenant, cadastro público, RBAC, perfis, papéis ou permissões por unidade.
+Manter o caminho entre interface, regra de negócio e persistência explícito. O sistema continua simples: uma aplicação interna, sem cadastro público, multi-tenant, RBAC, perfis ou permissões por unidade.
 
 ## Fluxo das camadas
 
 ```text
-app (rotas, layouts, Server Actions)
+app (rotas, layouts e Server Actions)
   ↓
 modules/*/ui + components/ui (apresentação)
   ↓
-services/* (adaptadores server-only e consultas Supabase)
+modules/*/application (casos de uso e regras testáveis)
   ↓
-modules/*/application (casos de uso e filtros puros)
+modules/*/domain (tipos, labels e políticas)
   ↓
-modules/*/domain (tipos e vocabulário)
+services/* (adaptadores server-only para Supabase)
   ↓
-lib/supabase (clients, cookies e tipos do banco)
+lib/supabase (client SSR, cookies e tipos do banco)
 ```
 
-- `app/` compõe telas e lida com as convenções do Next.js.
+- `app/` compõe páginas e mantém cada arquivo `"use server"` exportando apenas funções assíncronas.
 - `components/layout/` contém o shell responsivo das rotas protegidas.
-- `components/ui/` contém peças visuais sem regra de negócio.
-- `modules/auth/` concentra regras de login, proteção e encerramento de sessão.
-- `modules/stores/` concentra tipos, labels, filtros e apresentação das unidades.
-- `services/auth/` e `services/stores/` são a fronteira server-only com Supabase.
-- `lib/supabase/` concentra criação dos clients, renovação de cookies e tipos.
-
-As páginas nunca montam consultas Supabase diretamente. `listStores` e `getStoreById` centralizam as consultas, enquanto busca/filtros ficam em função pura e testável.
+- `components/ui/` contém componentes visuais sem acesso ao banco.
+- `modules/auth/` concentra autenticação, proteção e encerramento de sessão.
+- `modules/stores/` contém filtros, validações de fluxo, política de exclusão e UI de unidades.
+- `services/auth/` e `services/stores/` são a fronteira server-only com o Supabase.
+- `lib/supabase/` concentra criação do client, renovação de cookies e tipos.
 
 ## Autenticação e sessão
 
-O formulário público mostra apenas usuário e senha. O Server Action valida a entrada, aceita somente o nome `Rubens` e o mapeia para `SUPABASE_RUBENS_EMAIL`, variável sem prefixo público. A senha não possui valor padrão nem constante no frontend.
+O formulário público recebe `Email` e `Senha`. A Server Action valida os campos e chama `signInWithPassword` com esses valores, sem nome de usuário fixo, valor padrão ou variável de mapeamento.
 
-`services/auth/supabase-auth.service.ts` usa `signInWithPassword`, `signOut` e `getClaims` com a publishable key. Não há client administrativo nem `service_role`.
+`services/auth/supabase-auth.service.ts` usa `signInWithPassword`, `signOut` e `getClaims` com a publishable key. Não há client administrativo ou `service_role`.
 
 O fluxo de sessão possui duas proteções complementares:
 
-1. `proxy.ts` chama `lib/supabase/proxy.ts` em cada navegação relevante para renovar os cookies de autenticação;
+1. `proxy.ts` chama `lib/supabase/proxy.ts` para renovar cookies de autenticação;
 2. `app/(protected)/layout.tsx` valida claims no servidor antes de renderizar o shell.
 
-Sessão anônima ou expirada redireciona para `/login?reason=session`. Configuração ausente redireciona para `/login?reason=configuration`. O logout encerra a sessão local, revalida o layout e volta ao login.
+Sessão anônima ou expirada redireciona para `/login?reason=session`. Configuração pública ausente redireciona para `/login?reason=configuration`. O logout encerra a sessão local, revalida o layout e retorna ao login.
 
-## Server e Client Components
+## Server Actions
 
-Server Components são o padrão. Acesso ao banco, leitura de ambiente e verificação de sessão nunca atravessam para o bundle do navegador. Client Components existem apenas no formulário interativo, sidebar, topbar e demonstrações que precisam de estado/eventos.
+Estados iniciais, tipos e constantes de formulário ficam em módulos sem `"use server"`. Os arquivos de ações exportam somente funções `async`, conforme o contrato do Next.js 16.
 
-`SUPABASE_RUBENS_EMAIL` é server-only. `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` são públicas por definição; a proteção real dos dados é feita por sessão e RLS.
+As mutações de unidades executam esta sequência:
+
+1. validação do `FormData` com Zod;
+2. criação do gateway server-only com a sessão atual;
+3. confirmação de claims autenticadas;
+4. execução do caso de uso;
+5. operação Supabase sujeita ao RLS;
+6. revalidação e redirecionamento somente após persistência confirmada.
+
+Não há atualização otimista. Erros esperados retornam estado de formulário; redirecionamentos de sucesso ocorrem depois que o banco responde.
 
 ## Unidades
 
-`/unidades` busca o cadastro mestre no servidor, deriva as cidades existentes e aplica busca/filtros sem interpolar entrada em expressões PostgREST. O conjunto atual possui apenas 17 registros, então o filtro em memória mantém a implementação simples e segura.
+`/unidades` consulta o cadastro mestre no servidor e aplica busca por nome, código ou cidade, além de filtros por cidade, status operacional e estado cadastral. O estado vazio não depende de seed e conduz à criação da primeira unidade.
 
-`/unidades/[id]` valida UUID antes da consulta e diferencia registro ausente de indisponibilidade do serviço. Os blocos Comercial, Operação, Estoque, Auditoria, Manutenção, Visitas e Plano de ação são estados vazios explícitos; não geram dados fictícios.
+`/unidades/nova` sugere o primeiro código disponível. `/unidades/[id]/editar` carrega os dados atuais e não expõe o identificador interno como campo editável. `/unidades/[id]` diferencia registro ausente de indisponibilidade e mantém os estados futuros sem inventar dados operacionais.
+
+`modules/stores/domain/store-deletion-policy.ts` centraliza a elegibilidade da exclusão. Hoje ela permite a remoção permanente; futuras referências de módulos podem adicionar bloqueios nesse único ponto.
 
 ## Falhas esperadas
 
-Serviços retornam uniões discriminadas para cadastro vazio, registro ausente, erro de consulta e falha de conexão. A UI oferece mensagens curtas e recuperação segura, sem payloads, SQL, e-mail interno, chaves ou stack traces. Exceções imprevistas continuam isoladas por `app/error.tsx`.
+Serviços e casos de uso retornam uniões discriminadas para sessão ausente, código duplicado, registro não encontrado, bloqueio futuro e indisponibilidade. A UI não exibe payloads, SQL, credenciais, chaves ou stack traces. Exceções inesperadas continuam isoladas por `app/error.tsx`.
 
 ## Decisões deliberadas
 
-- Supabase Auth para uma única conta interna, sem sistema paralelo de senhas.
-- Sem ORM: SQL versionado e client tipado são suficientes.
-- Sem estado global: Server Components e query string cobrem o fluxo atual.
-- Sem dashboard ou menus futuros vazios: a navegação expõe apenas Visão Geral e Unidades.
-- Sem `service_role`: a própria sessão autenticada obedece à RLS.
-- Testes puros para regras de autenticação, proteção, logout, busca, filtros e detalhe; teste SQL separado para schema/RLS/seed.
+- Supabase Auth sem sistema paralelo de senhas.
+- Sem ORM: client tipado e contrato SQL existente são suficientes.
+- Sem estado global: Server Components, Server Actions e query string cobrem o fluxo.
+- Sem `service_role`: toda leitura e mutação obedece à sessão e ao RLS.
+- Sem seed demonstrativo: os registros são reais e nascem pelo CRUD autenticado.
+- Testes puros cobrem autenticação, sessão, validação, filtros e comandos; o teste SQL permanece separado e não depende de quantidade de registros.

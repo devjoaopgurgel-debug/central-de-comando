@@ -9,14 +9,14 @@ import type { Store } from "@/modules/stores/domain/store";
 
 const baseStore: Store = {
   address: "Rua de Teste, 100",
-  city: "Fortaleza",
-  code: "UND-01",
+  city: "Cidade Alfa",
+  code: "UND-41",
   created_at: "2026-09-12T12:00:00Z",
   employees_count: 10,
   id: "10000000-0000-4000-8000-000000000001",
   is_active: true,
   manager_name: "Pessoa Gestora",
-  name: "Aldeota",
+  name: "Unidade Norte",
   opening_date: "2020-01-01",
   ownership_type: "OWNED",
   state: "CE",
@@ -29,47 +29,61 @@ const stores: Store[] = [
   baseStore,
   {
     ...baseStore,
-    city: "Eusébio",
-    code: "UND-02",
+    city: "Cidade Beta",
+    code: "UND-42",
     id: "10000000-0000-4000-8000-000000000002",
-    name: "Centro Eusébio",
+    name: "Unidade Centro",
     status: "ATTENTION",
   },
   {
     ...baseStore,
-    city: "Caucaia",
-    code: "UND-03",
+    city: "Cidade Gama",
+    code: "UND-43",
     id: "10000000-0000-4000-8000-000000000003",
-    name: "Litoral",
+    is_active: false,
+    name: "Unidade Litoral",
     status: "CRITICAL",
   },
 ];
 
 describe("filterStores", () => {
+  it("representa um banco vazio sem erro", () => {
+    expect(filterStores([], {})).toEqual([]);
+    expect(listStoreCities([])).toEqual([]);
+  });
+
   it("lista todas as unidades sem filtros", () => {
     expect(filterStores(stores, {})).toHaveLength(3);
   });
 
   it("busca por nome, código ou cidade ignorando acentos", () => {
-    expect(filterStores(stores, { query: "eusebio" })).toEqual([stores[1]]);
-    expect(filterStores(stores, { query: "UND-03" })).toEqual([stores[2]]);
-    expect(filterStores(stores, { query: "aldeota" })).toEqual([stores[0]]);
+    expect(filterStores(stores, { query: "beta" })).toEqual([stores[1]]);
+    expect(filterStores(stores, { query: "UND-43" })).toEqual([stores[2]]);
+    expect(filterStores(stores, { query: "norte" })).toEqual([stores[0]]);
+  });
+
+  it("filtra cadastros ativos e inativos", () => {
+    expect(filterStores(stores, { isActive: true })).toEqual([
+      stores[0],
+      stores[1],
+    ]);
+    expect(filterStores(stores, { isActive: false })).toEqual([stores[2]]);
   });
 
   it("combina filtros de cidade e status", () => {
     expect(
-      filterStores(stores, { city: "Caucaia", status: "CRITICAL" }),
+      filterStores(stores, { city: "Cidade Gama", status: "CRITICAL" }),
     ).toEqual([stores[2]]);
-    expect(filterStores(stores, { city: "Caucaia", status: "ACTIVE" })).toEqual(
-      [],
-    );
+    expect(
+      filterStores(stores, { city: "Cidade Gama", status: "ACTIVE" }),
+    ).toEqual([]);
   });
 
   it("produz cidades únicas e ordenadas", () => {
     expect(listStoreCities(stores)).toEqual([
-      "Caucaia",
-      "Eusébio",
-      "Fortaleza",
+      "Cidade Alfa",
+      "Cidade Beta",
+      "Cidade Gama",
     ]);
   });
 

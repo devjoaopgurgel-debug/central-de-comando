@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/app/(auth)/login/login-form";
-import { getServerEnvironmentState } from "@/config/environment.server";
+import { getSupabaseEnvironmentState } from "@/config/environment";
 import { getAuthState } from "@/services/auth/supabase-auth.service";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -13,7 +13,7 @@ type LoginPageProps = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const environmentState = getServerEnvironmentState();
+  const environmentState = getSupabaseEnvironmentState();
   const configured = environmentState === "configured";
 
   if (configured && (await getAuthState()).status === "authenticated") {
@@ -47,7 +47,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </span>
           <div>
             <p className="text-sm font-bold">Central de Comando</p>
-            <p className="text-sidebar-muted text-[10px]">Rede Rubens</p>
+            <p className="text-sidebar-muted text-[10px]">Gestão de unidades</p>
           </div>
         </div>
 
@@ -66,7 +66,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <div className="mt-10 grid gap-3 text-sm text-[#d6ddd7] sm:grid-cols-2">
             <p className="flex items-center gap-2">
               <CheckCircle2 className="size-4 text-[#86b7a4]" />
-              17 unidades cadastradas
+              Cadastro centralizado de unidades
             </p>
             <p className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-[#86b7a4]" />
@@ -96,7 +96,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Acesso interno
           </p>
           <h2 className="text-ink mt-2 text-3xl font-semibold tracking-[-0.04em]">
-            Bem-vindo, Rubens.
+            Bem-vindo.
           </h2>
           <p className="text-ink-muted mt-2 text-sm leading-6">
             Use suas credenciais para acessar as informações da rede.

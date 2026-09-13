@@ -23,8 +23,10 @@ export function filterStores(
       );
     const matchesCity = !city || normalize(store.city) === city;
     const matchesStatus = !filters.status || store.status === filters.status;
+    const matchesActiveState =
+      filters.isActive === undefined || store.is_active === filters.isActive;
 
-    return matchesQuery && matchesCity && matchesStatus;
+    return matchesQuery && matchesCity && matchesStatus && matchesActiveState;
   });
 }
 

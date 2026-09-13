@@ -1,7 +1,7 @@
 export type LoginFormState = {
   fieldErrors?: {
+    email?: string[];
     password?: string[];
-    username?: string[];
   };
   message?: string;
 };

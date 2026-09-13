@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -23,6 +23,8 @@ export function Dialog({
   title,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -35,8 +37,8 @@ export function Dialog({
 
   return (
     <dialog
-      aria-describedby={description ? "dialog-description" : undefined}
-      aria-labelledby="dialog-title"
+      aria-describedby={description ? descriptionId : undefined}
+      aria-labelledby={titleId}
       className="rounded-dialog border-line bg-surface text-ink shadow-overlay m-auto w-[calc(100%-2rem)] max-w-lg border p-0 backdrop:bg-[#202522]/55"
       onCancel={(event) => {
         event.preventDefault();
@@ -47,13 +49,13 @@ export function Dialog({
     >
       <header className="border-line flex items-start justify-between gap-5 border-b px-5 py-4">
         <div>
-          <h2 className="text-base font-bold" id="dialog-title">
+          <h2 className="text-base font-bold" id={titleId}>
             {title}
           </h2>
           {description ? (
             <p
               className="text-ink-muted mt-1 text-xs leading-5"
-              id="dialog-description"
+              id={descriptionId}
             >
               {description}
             </p>

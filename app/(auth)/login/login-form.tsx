@@ -40,14 +40,15 @@ export function LoginForm({ configured }: { configured: boolean }) {
     <form action={formAction} className="grid gap-4" noValidate>
       <Input
         autoCapitalize="none"
-        autoComplete="username"
-        defaultValue="Rubens"
+        autoComplete="email"
         disabled={!configured}
-        error={state.fieldErrors?.username?.[0]}
-        id="username"
-        label="Usuário"
-        name="username"
+        error={state.fieldErrors?.email?.[0]}
+        id="email"
+        label="Email"
+        name="email"
+        placeholder="seu@email.com"
         spellCheck={false}
+        type="email"
       />
       <Input
         autoComplete="current-password"

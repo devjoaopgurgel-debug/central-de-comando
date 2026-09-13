@@ -11,6 +11,8 @@ type TopbarProps = {
 };
 
 function getPageTitle(pathname: string) {
+  if (pathname === "/unidades/nova") return "Nova unidade";
+  if (pathname.endsWith("/editar")) return "Editar unidade";
   if (pathname.startsWith("/unidades/")) return "Detalhes da unidade";
   if (pathname === "/unidades") return "Unidades";
   if (pathname === "/design-system") return "Sistema visual";
@@ -43,9 +45,9 @@ export function Topbar({ menuOpen, onMenuClick }: TopbarProps) {
       <div className="flex items-center gap-2">
         <div className="mr-1 hidden items-center gap-2 sm:flex">
           <span className="text-ink grid size-8 place-items-center rounded-full bg-[#ded3bd] text-[10px] font-extrabold">
-            RS
+            AU
           </span>
-          <span className="text-xs font-semibold">Rubens</span>
+          <span className="text-xs font-semibold">Acesso interno</span>
         </div>
         <div className="bg-line hidden h-6 w-px sm:block" />
         <form action={logoutAction}>

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { getServerEnvironmentState } from "@/config/environment.server";
+import { getSupabaseEnvironmentState } from "@/config/environment";
 import { decideProtectedRoute } from "@/modules/auth/application/manage-session";
 import { getAuthState } from "@/services/auth/supabase-auth.service";
 
@@ -13,7 +13,7 @@ export default async function ProtectedLayout({
 }) {
   const authState = await getAuthState();
   const decision = decideProtectedRoute(
-    getServerEnvironmentState() === "configured",
+    getSupabaseEnvironmentState() === "configured",
     authState,
   );
 

@@ -2,20 +2,20 @@ begin;
 
 do $$
 declare
-  seed_count integer;
   policy_count integer;
 begin
   if to_regclass('public.stores') is null then
     raise exception 'public.stores não existe';
   end if;
 
-  select count(*) into seed_count from public.stores;
-  if seed_count <> 17 then
-    raise exception 'seed esperado: 17 unidades; encontrado: %', seed_count;
-  end if;
-
-  if (select count(distinct code) from public.stores) <> 17 then
-    raise exception 'os códigos do seed não são únicos';
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.stores'::regclass
+      and contype = 'u'
+      and pg_get_constraintdef(oid) ilike '%code%'
+  ) then
+    raise exception 'public.stores deve preservar unicidade de code';
   end if;
 
   if has_table_privilege('anon', 'public.stores', 'select') then

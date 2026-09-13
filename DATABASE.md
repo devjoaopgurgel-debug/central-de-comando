@@ -2,15 +2,15 @@
 
 ## Fonte da verdade
 
-PostgreSQL gerenciado pelo Supabase é a fonte da verdade. O SDK oficial é a fronteira de acesso da aplicação e o SQL versionado define schema, constraints, trigger, grants e políticas RLS. Não há ORM.
+PostgreSQL gerenciado pelo Supabase é a fonte da verdade. O SDK oficial é a fronteira de acesso da aplicação. O schema, constraints, trigger, grants e políticas RLS já existem no ambiente e não foram modificados nesta etapa.
 
 ## Tabela `public.stores`
 
-A migration `supabase/migrations/20260912190000_create_stores.sql` cria o cadastro mestre:
+O cadastro mestre usado pela aplicação possui este contrato:
 
 | Campo             | Tipo                   | Regra principal                      |
 | ----------------- | ---------------------- | ------------------------------------ |
-| `id`              | `uuid`                 | PK, `gen_random_uuid()`              |
+| `id`              | `uuid`                 | PK gerada pelo banco                 |
 | `code`            | `text`                 | único, formato `UND-00`              |
 | `name`            | `text`                 | obrigatório                          |
 | `city`            | `text`                 | obrigatório                          |
@@ -20,67 +20,52 @@ A migration `supabase/migrations/20260912190000_create_stores.sql` cria o cadast
 | `unit_type`       | `store_unit_type`      | `STREET`, `MALL` ou `EXPRESS`        |
 | `ownership_type`  | `store_ownership_type` | `OWNED` ou `FRANCHISED`              |
 | `opening_date`    | `date`                 | obrigatório                          |
-| `employees_count` | `smallint`             | zero ou maior                        |
+| `employees_count` | `smallint`             | inteiro, zero ou maior               |
 | `status`          | `store_status`         | status informado, nunca calculado    |
 | `is_active`       | `boolean`              | estado cadastral                     |
 | `created_at`      | `timestamptz`          | preenchido pelo banco                |
 | `updated_at`      | `timestamptz`          | atualizado por trigger em alterações |
 
-Os status permitidos são `ACTIVE`, `ATTENTION`, `CRITICAL` e `INACTIVE`. Eles representam uma informação registrada; nenhuma regra os calcula automaticamente.
+Os status permitidos são `ACTIVE`, `ATTENTION`, `CRITICAL` e `INACTIVE`. Eles representam informação cadastrada e não são calculados automaticamente.
 
-## Migration e seed
+## Persistência pelo sistema
 
-Com um projeto local do Supabase:
+- criação usa `INSERT` com os campos existentes e recebe o registro persistido;
+- edição usa `UPDATE` pelo UUID e não envia `id`, `created_at` ou `updated_at`;
+- o trigger existente atualiza `updated_at`;
+- exclusão confirmada usa `DELETE` pelo UUID;
+- duplicidade de `code` é identificada pela constraint e convertida em mensagem amigável;
+- todas as mutações confirmam sessão no servidor e continuam sujeitas ao RLS.
 
-```bash
-npx supabase start
-npx supabase db reset
-```
+## Seed
 
-`db reset` aplica a migration e depois `supabase/seed.sql`. O seed contém exatamente 17 unidades fictícias, IDs/códigos/datas fixos e `ON CONFLICT (code) DO UPDATE`. Portanto, repeti-lo atualiza o conjunto previsto sem duplicar códigos. Ele não apaga registros adicionais e não deve ser confundido com dados de produção.
-
-Para aplicar apenas a migration em projeto vinculado:
-
-```bash
-npx supabase link --project-ref SEU_PROJECT_REF
-npx supabase db push
-```
-
-Em desenvolvimento/homologação remota, execute `supabase/seed.sql` conscientemente pelo SQL Editor ou por uma conexão PostgreSQL autorizada. Não faça carga fictícia em produção.
+`supabase/seed.sql` é intencionalmente vazio. A aplicação funciona com zero registros e oferece `Nova unidade` no estado vazio. Não há quantidade esperada, identificadores fixos, nomes de pessoas, endereços ou unidades fictícias no seed.
 
 ## RLS e privilégios
 
-A migration:
+O contrato existente:
 
-- habilita RLS em `public.stores`;
-- revoga todos os privilégios de `anon` e `authenticated`;
-- devolve somente `SELECT`, `INSERT`, `UPDATE` e `DELETE` a `authenticated`;
-- cria uma única policy `FOR ALL` que exige `auth.uid()` não nulo.
+- mantém RLS habilitada em `public.stores`;
+- não concede leitura ao papel `anon`;
+- concede `SELECT`, `INSERT`, `UPDATE` e `DELETE` a `authenticated`;
+- exige usuário autenticado na policy de gerenciamento.
 
-Isso é intencionalmente simples porque só existe uma conta Auth e a criação pública de usuários deve permanecer desabilitada. O papel anônimo não consegue consultar a tabela.
-
-## Conta de Rubens
-
-A conta não é criada por migration nem seed, evitando chave administrativa e senha em SQL. Crie-a manualmente em Supabase Auth com o e-mail interno definido em `SUPABASE_RUBENS_EMAIL`. Para desenvolvimento, use a senha solicitada no README e altere-a antes de uso real. O Supabase Auth armazena hash, não senha em texto puro.
+A aplicação usa somente a publishable key e a sessão do usuário. Não usa `service_role` nem contorna políticas.
 
 ## Tipos TypeScript
 
-`lib/supabase/database.types.ts` está sincronizado com a primeira migration. Depois de aplicá-la ao projeto remoto, substitua-o pela saída oficial e revise o diff:
+`lib/supabase/database.types.ts` descreve o contrato consumido pelo código. Qualquer futura mudança real de schema deve ser planejada em migration separada e aplicada conscientemente pelo responsável pelo ambiente; este fluxo de CRUD não exigiu alteração de banco.
 
-```bash
-npx supabase gen types typescript --project-id SEU_PROJECT_ID > lib/supabase/database.types.ts
-```
+## Verificação SQL opcional
 
-## Verificação
-
-Depois de `db reset`, execute o teste transacional:
+Em um banco local descartável e já preparado, o teste transacional pode ser executado manualmente:
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/stores_schema.test.sql
 ```
 
-Ele confirma existência da tabela, 17 códigos únicos, RLS ativa, ausência de `SELECT` para `anon`, acesso de `authenticated` e policy esperada. Também repita o seed e confirme que `select count(*) from public.stores` continua retornando 17 em um banco dedicado à demonstração.
+Ele verifica a existência da tabela, a unicidade de `code`, os privilégios e o RLS sem criar, editar ou excluir registros e sem depender de quantidade fixa.
 
 ## Próximas entidades
 
-Comercial, operação, estoque, auditoria, manutenção, visitas e planos de ação são somente áreas futuras da UI. Nenhuma tabela ou dado dessas áreas foi criado nesta entrega.
+Comercial, operação, estoque, auditoria, manutenção, visitas e planos de ação permanecem áreas futuras. Nenhuma tabela ou dado dessas áreas foi criado nesta etapa.

@@ -6,6 +6,7 @@ import {
   Hammer,
   MapPin,
   PackageSearch,
+  Pencil,
   Route,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -13,6 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -22,12 +24,16 @@ import {
   STORE_STATUS_META,
   STORE_UNIT_TYPE_LABELS,
 } from "@/modules/stores/domain/store";
+import { DeleteStoreDialog } from "@/modules/stores/ui/delete-store-dialog";
 import { getStoreById } from "@/services/stores/store.service";
 import { formatDate, formatDateTime } from "@/utils/format";
 
 export const metadata: Metadata = { title: "Detalhes da unidade" };
 
-type UnitPageProps = { params: Promise<{ id: string }> };
+type UnitPageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ notice?: string | string[] }>;
+};
 
 const futureAreas = [
   {
@@ -84,8 +90,13 @@ function DetailItem({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-export default async function UnitPage({ params }: UnitPageProps) {
+export default async function UnitPage({
+  params,
+  searchParams,
+}: UnitPageProps) {
   const { id } = await params;
+  const noticeValue = (await searchParams).notice;
+  const notice = Array.isArray(noticeValue) ? noticeValue[0] : noticeValue;
   const result = await getStoreById(id);
 
   if (!result.success && result.kind === "not_found") {
@@ -134,11 +145,42 @@ export default async function UnitPage({ params }: UnitPageProps) {
       </Link>
 
       <PageHeader
-        actions={<StatusBadge label={status.label} tone={status.tone} />}
+        actions={
+          <>
+            <StatusBadge label={status.label} tone={status.tone} />
+            <Link
+              className="rounded-control border-line bg-surface text-ink shadow-low hover:border-primary inline-flex min-h-8 items-center gap-1.5 border px-3 text-xs font-semibold transition-colors"
+              href={`/unidades/${store.id}/editar`}
+            >
+              <Pencil aria-hidden="true" className="size-3.5" />
+              Editar
+            </Link>
+            <DeleteStoreDialog
+              storeCode={store.code}
+              storeId={store.id}
+              storeName={store.name}
+            />
+          </>
+        }
         description={`${store.address} · ${store.city}/${store.state}`}
         eyebrow={store.code}
         title={store.name}
       />
+
+      {notice === "created" || notice === "updated" ? (
+        <div className="mt-6">
+          <Alert
+            title={
+              notice === "created"
+                ? "Unidade criada com sucesso."
+                : "Unidade atualizada com sucesso."
+            }
+            tone="healthy"
+          >
+            Os dados exibidos abaixo já refletem o cadastro salvo.
+          </Alert>
+        </div>
+      ) : null}
 
       <Card className="mt-7 overflow-hidden">
         <div className="border-line flex items-center gap-3 border-b px-5 py-4 sm:px-6">

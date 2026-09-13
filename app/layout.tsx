@@ -6,7 +6,7 @@ export const metadata: Metadata = {
     default: "Central de Comando",
     template: "%s | Central de Comando",
   },
-  description: "Sistema de gestão e decisão para 17 unidades.",
+  description: "Sistema de gestão e decisão para unidades.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

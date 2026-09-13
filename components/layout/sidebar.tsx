@@ -54,7 +54,7 @@ export function Sidebar({ onClose, open }: SidebarProps) {
                 Central de Comando
               </span>
               <span className="text-sidebar-muted block text-[10px]">
-                Rede Rubens
+                Gestão de unidades
               </span>
             </span>
           </Link>
@@ -111,11 +111,11 @@ export function Sidebar({ onClose, open }: SidebarProps) {
         <div className="border-t border-white/10 p-3">
           <div className="flex items-center gap-2.5 px-2.5 py-2">
             <span className="text-sidebar grid size-8 place-items-center rounded-full bg-[#d8cbb3] text-[10px] font-extrabold">
-              RS
+              AU
             </span>
             <span className="min-w-0">
               <span className="block truncate text-xs font-semibold">
-                Rubens
+                Sessão autenticada
               </span>
               <span className="block text-[9px] text-[#7e8981]">
                 Acesso interno

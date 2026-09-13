@@ -26,7 +26,7 @@ export default function HomePage() {
               Cadastro de unidades
             </span>
             <span className="text-ink-muted mt-1 block text-xs leading-5">
-              Consulte, pesquise e filtre as 17 unidades da rede.
+              Consulte, cadastre, edite e organize as unidades da rede.
             </span>
           </span>
           <ArrowRight

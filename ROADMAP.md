@@ -1,6 +1,6 @@
 # Roadmap
 
-Este documento organiza possibilidades de evolução. A fundação e o primeiro recorte da **Fase 1** estão implementados. A ordem posterior deve ser validada com Rubens a partir de impacto, qualidade dos dados e frequência das decisões.
+Este documento organiza possibilidades futuras. A fundação, autenticação e gestão cadastral de unidades estão implementadas. A ordem posterior deve ser validada a partir de impacto, qualidade dos dados e frequência das decisões.
 
 ## Fase 0 — Fundação técnica (implementada)
 
@@ -8,23 +8,20 @@ Este documento organiza possibilidades de evolução. A fundação e o primeiro 
 - arquitetura modular inicial;
 - clients Supabase browser/server;
 - validação de ambiente;
-- estrutura de migrations e seed;
+- identidade visual, design tokens e componentes base;
 - qualidade automatizada e documentação.
-- identidade visual, design tokens e componentes base.
 
-## Fase 1 — Acesso e cadastro mínimo (em andamento)
+## Fase 1 — Acesso e cadastro de unidades (implementada)
 
-- autenticação exclusiva de Rubens, sessão, proteção e logout (implementados);
-- tabela, seed e consulta das 17 unidades (implementados no código; aplicação remota pendente);
-- lista, filtros e detalhe cadastral responsivo (implementados);
-- mapear as fontes operacionais de dados;
-- definir indicadores, periodicidade e responsáveis;
-- escolher o primeiro problema operacional mensurável;
-- modelar apenas as próximas entidades desse recorte.
+- autenticação por e-mail e senha, sessão, proteção e logout;
+- lista com busca e filtros;
+- estado vazio sem dependência de seed;
+- criação, detalhe, edição e exclusão confirmada;
+- validação, feedback e tratamento de registros inexistentes;
+- operações autenticadas sob o RLS existente.
 
 ## Fase 2 — Núcleo de decisão (planejada)
 
-- unidades;
 - indicadores comerciais;
 - dashboard executivo;
 - ranking e score das unidades;
@@ -41,8 +38,7 @@ Este documento organiza possibilidades de evolução. A fundação e o primeiro 
 
 ## Fase 4 — Operação física (planejada)
 
-- estoque;
-- rupturas;
+- estoque e rupturas;
 - manutenção;
 - pessoas;
 - relatórios operacionais.

@@ -23,7 +23,7 @@ export function FilterBar({ actions, children, resultLabel }: FilterBarProps) {
         </div>
         {actions}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1.5fr)_minmax(150px,0.8fr)_minmax(150px,0.8fr)_auto] lg:items-end">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(200px,1.3fr)_repeat(3,minmax(135px,0.75fr))_auto] lg:items-end">
         {children}
       </div>
     </section>

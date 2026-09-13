@@ -1,8 +1,16 @@
-import { ArrowRight, Building2, MapPin, UserRound } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  MapPin,
+  Pencil,
+  Plus,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { DeleteStoreDialog } from "@/modules/stores/ui/delete-store-dialog";
 import type { Store } from "@/modules/stores/domain/store";
 import {
   STORE_STATUS_META,
@@ -22,18 +30,35 @@ export function StoreList({
       <EmptyState
         action={
           filtered ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link
+                className="rounded-control border-line bg-surface text-ink shadow-low hover:border-primary inline-flex min-h-8 items-center border px-3 text-xs font-semibold transition-colors"
+                href="/unidades"
+              >
+                Limpar filtros
+              </Link>
+              <Link
+                className="rounded-control border-primary bg-primary hover:bg-primary-hover inline-flex min-h-8 items-center gap-1.5 border px-3 text-xs font-semibold text-white transition-colors"
+                href="/unidades/nova"
+              >
+                <Plus aria-hidden="true" className="size-3.5" />
+                Nova unidade
+              </Link>
+            </div>
+          ) : (
             <Link
-              className="rounded-control border-line bg-surface text-ink shadow-low hover:border-primary inline-flex min-h-8 items-center border px-3 text-xs font-semibold transition-colors"
-              href="/unidades"
+              className="rounded-control border-primary bg-primary hover:bg-primary-hover inline-flex min-h-8 items-center gap-1.5 border px-3 text-xs font-semibold text-white transition-colors"
+              href="/unidades/nova"
             >
-              Limpar filtros
+              <Plus aria-hidden="true" className="size-3.5" />
+              Nova unidade
             </Link>
-          ) : undefined
+          )
         }
         description={
           filtered
             ? "Ajuste os critérios ou limpe os filtros para ampliar os resultados."
-            : "A tabela está disponível, mas ainda não possui registros. Execute o seed de desenvolvimento."
+            : "Cadastre a primeira unidade para iniciar a gestão da rede."
         }
         title={
           filtered ? "Nenhuma unidade encontrada" : "Cadastro de unidades vazio"
@@ -56,14 +81,14 @@ export function StoreList({
                 "Tipo",
                 "Status",
                 "Atualizado",
-                "",
+                "Ações",
               ].map((label) => (
                 <th
                   className="text-ink-muted px-4 py-3 text-[10px] font-extrabold tracking-[0.08em] whitespace-nowrap uppercase first:pl-5 last:pr-5"
                   key={label || "action"}
                   scope="col"
                 >
-                  {label || <span className="sr-only">Ação</span>}
+                  {label}
                 </th>
               ))}
             </tr>
@@ -93,20 +118,40 @@ export function StoreList({
                     {STORE_UNIT_TYPE_LABELS[store.unit_type]}
                   </td>
                   <td className="px-4 py-4">
-                    <StatusBadge label={status.label} tone={status.tone} />
+                    <div className="grid justify-items-start gap-1.5">
+                      <StatusBadge label={status.label} tone={status.tone} />
+                      <span className="text-ink-muted text-[10px] whitespace-nowrap">
+                        Cadastro {store.is_active ? "ativo" : "inativo"}
+                      </span>
+                    </div>
                   </td>
                   <td className="text-ink-muted px-4 py-4 text-[11px] whitespace-nowrap">
                     {formatDateTime(store.updated_at)}
                   </td>
-                  <td className="px-4 py-4 pr-5 text-right">
-                    <Link
-                      aria-label={`Abrir ${store.code} — ${store.name}`}
-                      className="text-primary hover:text-primary-hover inline-flex items-center gap-1 text-xs font-bold"
-                      href={`/unidades/${store.id}`}
-                    >
-                      Abrir
-                      <ArrowRight aria-hidden="true" className="size-3.5" />
-                    </Link>
+                  <td className="px-4 py-4 pr-5">
+                    <div className="flex items-center justify-end gap-2">
+                      <Link
+                        aria-label={`Abrir ${store.code} — ${store.name}`}
+                        className="text-primary hover:text-primary-hover inline-flex min-h-8 items-center gap-1 px-1 text-xs font-bold"
+                        href={`/unidades/${store.id}`}
+                      >
+                        Abrir
+                        <ArrowRight aria-hidden="true" className="size-3.5" />
+                      </Link>
+                      <Link
+                        aria-label={`Editar ${store.code} — ${store.name}`}
+                        className="rounded-control border-line bg-surface text-ink hover:border-primary inline-flex min-h-8 items-center gap-1.5 border px-3 text-xs font-semibold transition-colors"
+                        href={`/unidades/${store.id}/editar`}
+                      >
+                        <Pencil aria-hidden="true" className="size-3.5" />
+                        Editar
+                      </Link>
+                      <DeleteStoreDialog
+                        storeCode={store.code}
+                        storeId={store.id}
+                        storeName={store.name}
+                      />
+                    </div>
                   </td>
                 </tr>
               );
@@ -152,19 +197,37 @@ export function StoreList({
                   <dt className="sr-only">Gerente</dt>
                   <dd>{store.manager_name}</dd>
                 </div>
+                <div>
+                  <dt className="sr-only">Estado cadastral</dt>
+                  <dd>Cadastro {store.is_active ? "ativo" : "inativo"}</dd>
+                </div>
               </dl>
 
-              <div className="border-line mt-4 flex items-center justify-between border-t pt-3">
+              <div className="border-line mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
                 <p className="text-ink-muted text-[10px]">
                   Atualizada {formatDateTime(store.updated_at)}
                 </p>
-                <Link
-                  className="text-primary inline-flex items-center gap-1 text-xs font-bold"
-                  href={`/unidades/${store.id}`}
-                >
-                  Abrir
-                  <ArrowRight aria-hidden="true" className="size-3.5" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    className="text-primary inline-flex min-h-8 items-center gap-1 px-1 text-xs font-bold"
+                    href={`/unidades/${store.id}`}
+                  >
+                    Abrir
+                    <ArrowRight aria-hidden="true" className="size-3.5" />
+                  </Link>
+                  <Link
+                    className="rounded-control border-line bg-surface text-ink inline-flex min-h-8 items-center gap-1.5 border px-3 text-xs font-semibold"
+                    href={`/unidades/${store.id}/editar`}
+                  >
+                    <Pencil aria-hidden="true" className="size-3.5" />
+                    Editar
+                  </Link>
+                  <DeleteStoreDialog
+                    storeCode={store.code}
+                    storeId={store.id}
+                    storeName={store.name}
+                  />
+                </div>
               </div>
             </article>
           );

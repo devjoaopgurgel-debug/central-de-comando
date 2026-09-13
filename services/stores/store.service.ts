@@ -7,6 +7,8 @@ import {
   filterStores,
   listStoreCities,
 } from "@/modules/stores/application/filter-stores";
+import { suggestStoreCode } from "@/modules/stores/application/suggest-store-code";
+import type { StoreCommandGateway } from "@/modules/stores/domain/store-command";
 import type { Store, StoreFilters } from "@/modules/stores/domain/store";
 
 export type StoreListResult =
@@ -100,4 +102,93 @@ export async function getStoreById(id: string): Promise<StoreDetailResult> {
       success: false,
     };
   }
+}
+
+export async function suggestNextStoreCode(): Promise<string> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("stores")
+      .select("code")
+      .order("code", { ascending: true });
+
+    if (error) return "";
+
+    return suggestStoreCode((data ?? []).map(({ code }) => code));
+  } catch {
+    return "";
+  }
+}
+
+export async function createSupabaseStoreCommandGateway(): Promise<StoreCommandGateway> {
+  const supabase = await createClient();
+
+  return {
+    async create(values) {
+      const { data, error } = await supabase
+        .from("stores")
+        .insert(values)
+        .select("*")
+        .single();
+
+      if (error) {
+        return {
+          reason: error.code === "23505" ? "duplicate" : "error",
+          success: false,
+        };
+      }
+
+      return { success: true, value: data };
+    },
+    async delete(id) {
+      const { error } = await supabase.from("stores").delete().eq("id", id);
+
+      return error
+        ? { reason: "error", success: false }
+        : { success: true, value: undefined };
+    },
+    async findById(id) {
+      const { data, error } = await supabase
+        .from("stores")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+
+      return error
+        ? { reason: "error", success: false }
+        : { store: data, success: true };
+    },
+    async hasAuthenticatedUser() {
+      const { data, error } = await supabase.auth.getClaims();
+
+      if (error) {
+        const unavailable =
+          error.status === 0 ||
+          (typeof error.status === "number" && error.status >= 500) ||
+          error.name === "AuthRetryableFetchError";
+
+        if (unavailable) throw error;
+        return false;
+      }
+
+      return Boolean(data?.claims?.sub);
+    },
+    async update(id, values) {
+      const { data, error } = await supabase
+        .from("stores")
+        .update(values)
+        .eq("id", id)
+        .select("*")
+        .maybeSingle();
+
+      if (error || !data) {
+        return {
+          reason: error?.code === "23505" ? "duplicate" : "error",
+          success: false,
+        };
+      }
+
+      return { success: true, value: data };
+    },
+  };
 }

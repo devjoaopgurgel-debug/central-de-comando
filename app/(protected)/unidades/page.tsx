@@ -1,7 +1,8 @@
-import { FilterX, Search } from "lucide-react";
+import { FilterX, Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
@@ -23,6 +24,8 @@ export const metadata: Metadata = { title: "Unidades" };
 type UnitsPageProps = {
   searchParams: Promise<{
     city?: string | string[];
+    active?: string | string[];
+    notice?: string | string[];
     q?: string | string[];
     status?: string | string[];
   }>;
@@ -37,21 +40,52 @@ export default async function UnitsPage({ searchParams }: UnitsPageProps) {
   const query = first(params.q)?.trim();
   const city = first(params.city)?.trim();
   const statusValue = first(params.status);
+  const activeValue = first(params.active);
+  const isActive =
+    activeValue === "active"
+      ? true
+      : activeValue === "inactive"
+        ? false
+        : undefined;
   const filters: StoreFilters = {
     city: city || undefined,
+    isActive,
     query: query || undefined,
     status: isStoreStatus(statusValue) ? statusValue : undefined,
   };
-  const filtered = Boolean(filters.city || filters.query || filters.status);
+  const filtered = Boolean(
+    filters.city ||
+    filters.query ||
+    filters.status ||
+    filters.isActive !== undefined,
+  );
   const result = await listStores(filters);
+  const notice = first(params.notice);
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
       <PageHeader
+        actions={
+          <Link
+            className="rounded-control border-primary bg-primary hover:bg-primary-hover inline-flex min-h-10 items-center gap-2 border px-4 py-2 text-sm font-semibold text-white transition-colors"
+            href="/unidades/nova"
+          >
+            <Plus aria-hidden="true" className="size-4" />
+            Nova unidade
+          </Link>
+        }
         description="Cadastro mestre das unidades da rede, consultado diretamente no Supabase."
-        eyebrow="Rede Rubens"
+        eyebrow="Gestão cadastral"
         title="Unidades"
       />
+
+      {notice === "deleted" ? (
+        <div className="mt-6">
+          <Alert title="Unidade excluída" tone="healthy">
+            A unidade foi excluída permanentemente.
+          </Alert>
+        </div>
+      ) : null}
 
       {result.success ? (
         <>
@@ -109,6 +143,16 @@ export default async function UnitsPage({ searchParams }: UnitsPageProps) {
                       {STORE_STATUS_META[item].label}
                     </option>
                   ))}
+                </Select>
+                <Select
+                  defaultValue={activeValue ?? ""}
+                  id="active"
+                  label="Cadastro"
+                  name="active"
+                >
+                  <option value="">Ativos e inativos</option>
+                  <option value="active">Somente ativos</option>
+                  <option value="inactive">Somente inativos</option>
                 </Select>
                 <Button
                   className="self-end"

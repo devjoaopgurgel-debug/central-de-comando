@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FilterX, Plus, RotateCcw, Search } from "lucide-react";
+import { Download, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -11,7 +11,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogCloseButton } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Metric } from "@/components/ui/metric";
@@ -19,7 +18,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
-import { UnitPerformanceTable } from "@/modules/design-system/ui/unit-performance-table";
 
 const palette = [
   { color: "bg-sidebar", hex: "#222824", label: "Grafite" },
@@ -53,7 +51,7 @@ export function DesignSystemShowcase() {
                 </Button>
               </>
             }
-            description="Uma linguagem operacional precisa, humana e discreta para organizar decisões em 17 unidades. Os dados abaixo são apenas ilustrativos."
+            description="Uma linguagem operacional precisa, humana e discreta para organizar decisões. Os componentes abaixo são apenas uma referência visual."
             eyebrow="Biblioteca interna · v0.2"
             title="Sistema visual"
           />
@@ -89,7 +87,7 @@ export function DesignSystemShowcase() {
               direction="flat"
               label="Unidades ativas"
               note="da rede inteira"
-              value="17"
+              value="—"
             />
             <Metric
               change="+2,4%"
@@ -267,68 +265,6 @@ export function DesignSystemShowcase() {
           </Card>
         </section>
 
-        <section
-          aria-labelledby="table-title"
-          className="border-line border-t pt-10"
-          id="table-pattern"
-        >
-          <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-primary text-[11px] font-bold tracking-[0.12em] uppercase">
-                Dados densos
-              </p>
-              <h2
-                className="mt-1 text-xl font-semibold tracking-[-0.025em]"
-                id="table-title"
-              >
-                Padrão de tabela operacional
-              </h2>
-              <p className="text-ink-muted mt-2 text-sm">
-                Ordenação, seleção, status, ação contextual e alternativa
-                legível no celular.
-              </p>
-            </div>
-            <Badge variant="primary">Dados ilustrativos</Badge>
-          </div>
-
-          <FilterBar
-            actions={
-              <button
-                className="text-primary hover:text-primary-hover inline-flex items-center gap-1.5 text-xs font-bold"
-                type="button"
-              >
-                <FilterX aria-hidden="true" className="size-3.5" />
-                Limpar
-              </button>
-            }
-            resultLabel="5 de 17"
-          >
-            <Input
-              id="search-unit"
-              label="Buscar unidade"
-              placeholder="Nome ou código"
-              type="search"
-            />
-            <Select defaultValue="todas" id="region" label="Região">
-              <option value="todas">Todas</option>
-              <option value="fortaleza">Fortaleza</option>
-              <option value="metropolitana">Metropolitana</option>
-            </Select>
-            <Select defaultValue="todos" id="status" label="Status">
-              <option value="todos">Todos</option>
-              <option value="healthy">Saudável</option>
-              <option value="attention">Atenção</option>
-              <option value="critical">Crítico</option>
-            </Select>
-            <Button icon={<Search aria-hidden="true" className="size-4" />}>
-              Aplicar
-            </Button>
-          </FilterBar>
-          <div className="mt-3">
-            <UnitPerformanceTable />
-          </div>
-        </section>
-
         <section aria-labelledby="states-title" className="py-10" id="states">
           <div className="mb-5">
             <p className="text-primary text-[11px] font-bold tracking-[0.12em] uppercase">
@@ -382,8 +318,7 @@ export function DesignSystemShowcase() {
               Duas ações vencem hoje e ainda não possuem evidência anexada.
             </Alert>
             <Alert title="Dados indisponíveis" tone="critical">
-              A última leitura da unidade 15 falhou. Verifique a origem antes de
-              decidir.
+              A última leitura falhou. Verifique a origem antes de decidir.
             </Alert>
             <Alert title="Critério atualizado" tone="information">
               O cálculo de score passa a considerar o período móvel de 30 dias.
@@ -416,8 +351,7 @@ export function DesignSystemShowcase() {
             label="Título"
             placeholder="Descreva a ação de forma objetiva"
           />
-          <Select defaultValue="rubens" id="dialog-owner" label="Responsável">
-            <option value="rubens">Rubens</option>
+          <Select defaultValue="gestor" id="dialog-owner" label="Responsável">
             <option value="gestor">Gestor da unidade</option>
           </Select>
           <Checkbox

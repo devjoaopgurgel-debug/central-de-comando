@@ -1,23 +1,21 @@
 # Central de Comando
 
-Sistema interno de Rubens para consultar e acompanhar as 17 unidades da rede. A primeira funcionalidade real inclui autenticação, sessão segura, rotas protegidas, logout, cadastro mestre de unidades e página individual.
+Sistema interno para autenticação e gestão completa do cadastro de unidades. A aplicação usa a estrutura já existente no Supabase e oferece lista, busca, filtros, detalhe, criação, edição e exclusão com confirmação.
 
-Não há cadastro público, recuperação de senha, RBAC, perfis, papéis ou gestão de usuários. O único acesso previsto é o de Rubens.
+Não há cadastro público, recuperação de senha, login social, RBAC, perfis, papéis nem gestão de usuários nesta etapa.
 
 ## Stack
 
 - Next.js 16 com App Router, Server Components, Server Actions e `proxy.ts`;
-- React 19 e TypeScript `strict`;
+- React 19 e TypeScript em modo `strict`;
 - Tailwind CSS 4;
 - Supabase Auth, PostgreSQL e Row Level Security;
 - `@supabase/ssr` para sessão em cookies;
 - Zod, Vitest, ESLint e Prettier.
 
-As versões reproduzíveis estão em `package.json` e `package-lock.json`.
-
 ## Configuração local
 
-Requisitos: Node.js 20.9+, npm 10+ e um projeto Supabase.
+Requisitos: Node.js 20.9+ e npm 10+.
 
 ```bash
 npm ci
@@ -30,45 +28,50 @@ No PowerShell:
 Copy-Item .env.example .env.local
 ```
 
-Preencha `.env.local`:
+Preencha somente as variáveis públicas do projeto Supabase já configurado:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sua-chave-publica
-SUPABASE_RUBENS_EMAIL=identificador-interno@seu-dominio.example
 ```
 
-`SUPABASE_RUBENS_EMAIL` é lido somente no servidor. A interface recebe o nome `Rubens`, mapeia-o para esse e-mail interno no Server Action e envia a senha diretamente ao Supabase Auth. Não use `SUPABASE_SERVICE_ROLE_KEY`.
-
-Sem essas três variáveis, `/login` continua renderizável para diagnóstico, mas o botão de entrada fica desabilitado e as rotas internas redirecionam para a mensagem de configuração.
-
-## Preparar banco e autenticação
-
-1. Vincule o Supabase CLI ao projeto e aplique `supabase/migrations/20260912190000_create_stores.sql` com `npx supabase db push`; para ambiente local, `npx supabase db reset` aplica migrations e `supabase/seed.sql`.
-2. Para uma carga remota de desenvolvimento/homologação, execute `supabase/seed.sql` uma vez pelo SQL Editor ou com um cliente PostgreSQL autorizado. O script é idempotente por `code`.
-3. Em **Authentication > Users**, crie manualmente uma única conta com o mesmo e-mail de `SUPABASE_RUBENS_EMAIL`.
-4. Desabilite a criação pública de novos usuários nas configurações de Auth.
-5. Use as credenciais de desenvolvimento: usuário `Rubens` e senha `123456`.
-
-A senha acima é somente para desenvolvimento e foi definida no pedido funcional. Altere-a imediatamente antes de qualquer uso real. Ela não existe no código da interface, no seed nem no banco em texto puro; o Supabase Auth mantém o hash da credencial.
-
-Depois:
+Não use `SUPABASE_SERVICE_ROLE_KEY`. A aplicação autentica com e-mail e senha diretamente no Supabase Auth e todas as operações de unidades usam a sessão autenticada e o RLS existente.
 
 ```bash
 npm run dev
 ```
 
-Acesse `http://localhost:3000`. Visitantes são enviados para `/login`; após entrar, o destino inicial é `/unidades`.
+Acesse `http://localhost:3000`. Visitantes são enviados a `/login`; depois da autenticação, o destino inicial é `/unidades`.
+
+## Banco existente
+
+A tabela `public.stores`, enums, constraint de código único, trigger de `updated_at`, grants e policy RLS já compõem o ambiente esperado. Esta etapa não cria nem aplica migration e não altera Auth, usuários, credenciais, políticas ou dados diretamente.
+
+O arquivo `supabase/seed.sql` é intencionalmente vazio. Unidades reais são incluídas apenas pela interface autenticada. Consulte [DATABASE.md](./DATABASE.md) para o contrato atual.
 
 ## Rotas
 
-| Rota             | Acesso    | Finalidade                                               |
-| ---------------- | --------- | -------------------------------------------------------- |
-| `/login`         | pública   | entrada exclusiva de Rubens                              |
-| `/`              | protegido | visão geral mínima, sem indicadores inventados           |
-| `/unidades`      | protegido | lista, busca, filtros por cidade/status e total          |
-| `/unidades/[id]` | protegido | dados cadastrais e estados vazios dos módulos futuros    |
-| `/design-system` | protegido | referência visual interna, fora da navegação operacional |
+| Rota                    | Acesso    | Finalidade                                               |
+| ----------------------- | --------- | -------------------------------------------------------- |
+| `/login`                | pública   | autenticação direta por e-mail e senha                   |
+| `/`                     | protegido | visão geral mínima                                       |
+| `/unidades`             | protegido | lista, busca, filtros e ações cadastrais                 |
+| `/unidades/nova`        | protegido | criação de unidade                                       |
+| `/unidades/[id]`        | protegido | detalhe cadastral e áreas futuras sem dados              |
+| `/unidades/[id]/editar` | protegido | edição dos campos permitidos, sem alteração do `id`      |
+| `/design-system`        | protegido | referência visual interna, fora da navegação operacional |
+
+## Regras principais
+
+- código no formato `UND-00`, único no banco;
+- textos obrigatórios validados no servidor;
+- UF normalizada em maiúsculas e limitada a duas letras;
+- quantidade de funcionários inteira e não negativa;
+- tipos e status traduzidos para português na interface;
+- sugestão automática do primeiro código disponível;
+- exclusão permanente somente após confirmação explícita;
+- página funcional com zero unidades e chamada para `Nova unidade`;
+- filtro independente para cadastros ativos, inativos ou ambos.
 
 ## Comandos
 
@@ -83,24 +86,23 @@ Acesse `http://localhost:3000`. Visitantes são enviados para `/login`; após en
 | `npm run format:check`  | verifica a formatação                |
 | `npm run check`         | lint, tipos, testes e formatação     |
 
-O teste SQL `supabase/tests/stores_schema.test.sql` valida a migration, o seed e os privilégios depois que um banco local estiver disponível.
-
 ## Checklist manual
 
-- [ ] abrir uma rota protegida sem sessão e confirmar o redirecionamento;
-- [ ] entrar com usuário ou senha incorretos e receber erro genérico;
-- [ ] entrar com `Rubens` e a senha de desenvolvimento;
-- [ ] recarregar a página e confirmar persistência da sessão;
-- [ ] confirmar exatamente 17 registros em `/unidades`;
-- [ ] buscar por nome/código/cidade e filtrar por status/cidade;
-- [ ] abrir uma unidade e conferir os dados cadastrais;
+- [ ] abrir rota protegida sem sessão e confirmar o redirecionamento;
+- [ ] validar e-mail inválido e senha vazia no login;
+- [ ] receber `Email ou senha incorretos.` para credenciais inválidas;
+- [ ] entrar com uma conta Auth existente e recarregar a sessão;
+- [ ] sair e confirmar que as rotas protegidas voltam a exigir login;
+- [ ] validar a lista sem registros e o botão `Nova unidade`;
+- [ ] criar uma unidade e conferir a mensagem de sucesso;
+- [ ] tentar repetir o código e conferir o erro amigável;
+- [ ] buscar por nome, código ou cidade e combinar os filtros;
+- [ ] filtrar cadastros ativos, inativos e todos;
+- [ ] editar uma unidade sem alterar seu identificador interno;
 - [ ] abrir um UUID inexistente e conferir o estado 404;
-- [ ] sair e confirmar que a rota protegida volta a exigir login;
-- [ ] revisar lista e detalhe em viewport desktop e celular;
+- [ ] cancelar a exclusão sem remover o registro;
+- [ ] confirmar a exclusão permanente e a mensagem de conclusão;
+- [ ] revisar login, lista, formulários, detalhe e diálogo em desktop e celular;
 - [ ] confirmar ausência de erros no console do navegador.
-
-## Estado de validação
-
-Lint, tipos, testes e build podem ser executados sem segredos. Login real, seed/RLS e navegação autenticada exigem uma instância Supabase configurada; nunca coloque valores fictícios ou segredos no repositório.
 
 Consulte [ARCHITECTURE.md](./ARCHITECTURE.md), [DATABASE.md](./DATABASE.md), [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) e [ROADMAP.md](./ROADMAP.md).

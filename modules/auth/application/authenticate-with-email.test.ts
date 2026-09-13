@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { authenticateRubens } from "@/modules/auth/application/authenticate-rubens";
+import { authenticateWithEmail } from "@/modules/auth/application/authenticate-with-email";
 import type { AuthGateway } from "@/modules/auth/domain/auth";
 
 function createGateway(success = true): AuthGateway {
@@ -16,68 +16,50 @@ function createGateway(success = true): AuthGateway {
   };
 }
 
-describe("authenticateRubens", () => {
-  it("autentica o usuário correto sem expor o e-mail interno", async () => {
+describe("authenticateWithEmail", () => {
+  it("envia e-mail e senha diretamente ao provedor", async () => {
     const gateway = createGateway();
 
     await expect(
-      authenticateRubens({
-        email: "internal@example.test",
+      authenticateWithEmail({
+        email: "gestor@example.test",
         gateway,
         password: "valid-test-password",
-        username: "Rubens",
       }),
     ).resolves.toEqual({ status: "authenticated" });
 
     expect(gateway.signInWithPassword).toHaveBeenCalledWith({
-      email: "internal@example.test",
+      email: "gestor@example.test",
       password: "valid-test-password",
     });
   });
 
-  it("rejeita usuário incorreto antes de chamar o provedor", async () => {
-    const gateway = createGateway();
-
+  it("retorna credenciais inválidas sem revelar qual campo falhou", async () => {
     await expect(
-      authenticateRubens({
-        email: "internal@example.test",
-        gateway,
-        password: "any-test-password",
-        username: "Outra pessoa",
-      }),
-    ).resolves.toEqual({ status: "invalid_credentials" });
-
-    expect(gateway.signInWithPassword).not.toHaveBeenCalled();
-  });
-
-  it("retorna erro genérico para senha incorreta", async () => {
-    await expect(
-      authenticateRubens({
-        email: "internal@example.test",
+      authenticateWithEmail({
+        email: "gestor@example.test",
         gateway: createGateway(false),
         password: "wrong-test-password",
-        username: "rubens",
       }),
     ).resolves.toEqual({ status: "invalid_credentials" });
   });
 
-  it("isola indisponibilidade do serviço", async () => {
+  it("isola indisponibilidade lançada pelo serviço", async () => {
     const gateway = createGateway();
     vi.mocked(gateway.signInWithPassword).mockRejectedValueOnce(
       new Error("offline"),
     );
 
     await expect(
-      authenticateRubens({
-        email: "internal@example.test",
+      authenticateWithEmail({
+        email: "gestor@example.test",
         gateway,
         password: "any-test-password",
-        username: "Rubens",
       }),
     ).resolves.toEqual({ status: "service_error" });
   });
 
-  it("preserva a distinção de indisponibilidade retornada pelo provedor", async () => {
+  it("preserva a indisponibilidade informada pelo provedor", async () => {
     const gateway = createGateway();
     vi.mocked(gateway.signInWithPassword).mockResolvedValueOnce({
       reason: "service_error",
@@ -85,11 +67,10 @@ describe("authenticateRubens", () => {
     });
 
     await expect(
-      authenticateRubens({
-        email: "internal@example.test",
+      authenticateWithEmail({
+        email: "gestor@example.test",
         gateway,
         password: "any-test-password",
-        username: "Rubens",
       }),
     ).resolves.toEqual({ status: "service_error" });
   });
