@@ -2,7 +2,7 @@ import type { Store, StoreWritableFields } from "@/modules/stores/domain/store";
 
 export type StorePersistenceResult<T> =
   | { success: true; value: T }
-  | { reason: "duplicate" | "error"; success: false };
+  | { reason: "duplicate" | "error" | "referenced"; success: false };
 
 export type StoreLookupResult =
   { store: Store | null; success: true } | { reason: "error"; success: false };

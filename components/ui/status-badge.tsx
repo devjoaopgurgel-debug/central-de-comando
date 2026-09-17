@@ -22,23 +22,23 @@ const statusStyles: Record<
   { className: string; icon: LucideIcon }
 > = {
   attention: {
-    className: "border-[#e4cda9] bg-[#f8eddb] text-[#7d4e12]",
+    className: "border-attention/25 bg-attention-soft text-attention-ink",
     icon: AlertTriangle,
   },
   critical: {
-    className: "border-[#e5beb8] bg-[#f8e8e5] text-[#8f3c32]",
+    className: "border-critical/25 bg-critical-soft text-critical-ink",
     icon: CircleX,
   },
   healthy: {
-    className: "border-[#bdd7c8] bg-[#e7f1eb] text-[#275b42]",
+    className: "border-healthy/25 bg-healthy-soft text-healthy-ink",
     icon: CircleCheck,
   },
   information: {
-    className: "border-[#bfd4da] bg-[#e6eff1] text-[#315b65]",
+    className: "border-information/25 bg-information-soft text-information-ink",
     icon: Info,
   },
   neutral: {
-    className: "border-line bg-surface-muted text-[#5f625d]",
+    className: "border-line bg-surface-muted text-ink-muted",
     icon: CircleDot,
   },
 };

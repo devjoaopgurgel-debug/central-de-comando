@@ -63,7 +63,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
 
       {state.message ? (
         <div
-          className="rounded-control border-critical/30 bg-[#f8e8e5] px-3 py-2.5 text-xs leading-5 text-[#7f382f]"
+          className="rounded-control border-critical/30 bg-critical-soft text-critical-ink px-3 py-2.5 text-xs leading-5"
           role="alert"
         >
           {state.message}
@@ -72,7 +72,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
 
       {!configured ? (
         <div
-          className="rounded-control border-attention/30 bg-[#f8eddb] px-3 py-2.5 text-xs leading-5 text-[#70450f]"
+          className="rounded-control border-attention/30 bg-attention-soft text-attention-ink px-3 py-2.5 text-xs leading-5"
           role="status"
         >
           Configure as variáveis do Supabase no servidor para habilitar o

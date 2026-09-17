@@ -13,7 +13,7 @@ export function ErrorState({ action, description, title }: ErrorStateProps) {
       className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center"
       role="alert"
     >
-      <div className="text-critical grid size-9 place-items-center rounded-full bg-[#f5dfdc]">
+      <div className="text-critical bg-critical-soft grid size-9 place-items-center rounded-full">
         <OctagonAlert aria-hidden="true" className="size-4" />
       </div>
       <h3 className="text-ink mt-3 text-sm font-bold">{title}</h3>

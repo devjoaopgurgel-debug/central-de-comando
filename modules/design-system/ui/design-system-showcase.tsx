@@ -3,6 +3,7 @@
 import { Download, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ const palette = [
   { color: "bg-canvas", hex: "#F1EEE7", label: "Canvas" },
   { color: "bg-surface", hex: "#FBFAF7", label: "Superfície" },
   { color: "bg-primary", hex: "#326655", label: "Mineral" },
+  { color: "bg-accent", hex: "#C86E4A", label: "Terracota" },
   { color: "bg-line", hex: "#D8D3C8", label: "Linha" },
 ] as const;
 
@@ -32,7 +34,7 @@ export function DesignSystemShowcase() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+      <PageContainer size="wide">
         <div id="overview">
           <PageHeader
             actions={
@@ -132,7 +134,7 @@ export function DesignSystemShowcase() {
               tons quentes reduzem a frieza típica de sistemas empresariais.
             </p>
           </div>
-          <div className="rounded-panel border-line bg-line grid grid-cols-2 gap-px overflow-hidden border sm:grid-cols-5">
+          <div className="rounded-panel border-line bg-line grid grid-cols-2 gap-px overflow-hidden border sm:grid-cols-3 lg:grid-cols-6">
             {palette.map((token) => (
               <div className="bg-surface p-3" key={token.label}>
                 <div
@@ -330,7 +332,7 @@ export function DesignSystemShowcase() {
           <p>Central de Comando · Design system v0.2</p>
           <p>Validação interna · conteúdo ilustrativo</p>
         </footer>
-      </main>
+      </PageContainer>
 
       <Dialog
         description="Exemplo de confirmação com hierarquia curta e foco controlado pelo elemento nativo."

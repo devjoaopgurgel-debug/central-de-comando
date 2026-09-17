@@ -144,7 +144,10 @@ export async function createSupabaseStoreCommandGateway(): Promise<StoreCommandG
       const { error } = await supabase.from("stores").delete().eq("id", id);
 
       return error
-        ? { reason: "error", success: false }
+        ? {
+            reason: error.code === "23503" ? "referenced" : "error",
+            success: false,
+          }
         : { success: true, value: undefined };
     },
     async findById(id) {

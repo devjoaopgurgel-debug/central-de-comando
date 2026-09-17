@@ -28,7 +28,7 @@ export function Textarea({
         }
         aria-invalid={Boolean(error)}
         className={cn(
-          "rounded-control border-line bg-surface text-ink shadow-low disabled:bg-surface-muted min-h-24 w-full resize-y border px-3 py-2.5 text-sm leading-5 placeholder:text-[#9a9a92] hover:border-[#bdb7ab]",
+          "rounded-control border-line bg-surface text-ink shadow-low disabled:bg-surface-muted placeholder:text-ink-subtle hover:border-line-strong min-h-24 w-full resize-y border px-3 py-2.5 text-sm leading-5",
           error && "border-critical",
           className,
         )}

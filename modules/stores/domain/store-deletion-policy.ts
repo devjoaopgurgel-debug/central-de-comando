@@ -6,7 +6,7 @@ export type StoreDeletionDecision =
 export function decideStoreDeletion(_store: Store): StoreDeletionDecision {
   void _store;
 
-  // Ponto único para adicionar bloqueios quando módulos dependentes passarem
-  // a referenciar unidades. No cadastro atual, a exclusão é permitida.
+  // Regras conhecidas antes da persistência ficam aqui. Dependências podem
+  // surgir entre a consulta e o DELETE; a FK continua sendo a garantia final.
   return { allowed: true };
 }

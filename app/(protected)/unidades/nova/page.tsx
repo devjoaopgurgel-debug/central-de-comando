@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { StoreForm } from "@/modules/stores/ui/store-form";
 import { suggestNextStoreCode } from "@/services/stores/store.service";
@@ -12,7 +13,7 @@ export default async function NewUnitPage() {
   const suggestedCode = await suggestNextStoreCode();
 
   return (
-    <main className="mx-auto w-full max-w-[980px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+    <PageContainer size="form">
       <Link
         className="text-primary mb-5 inline-flex items-center gap-1.5 text-xs font-bold"
         href="/unidades"
@@ -28,6 +29,6 @@ export default async function NewUnitPage() {
       />
 
       <StoreForm mode="create" suggestedCode={suggestedCode} />
-    </main>
+    </PageContainer>
   );
 }

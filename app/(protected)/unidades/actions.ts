@@ -13,6 +13,8 @@ import {
   updateStoreRecord,
 } from "@/modules/stores/application/manage-stores";
 import { storeFormSchema } from "@/schemas/store.schema";
+import { cityValidationError } from "@/lib/store-location-validation";
+import { validateMunicipalityInState } from "@/services/locations/brazil-locations.service";
 import { createSupabaseStoreCommandGateway } from "@/services/stores/store.service";
 
 function readStoreFormData(formData: FormData) {
@@ -36,6 +38,13 @@ function mutationErrorMessage(): string {
   return "Não foi possível salvar a unidade. Tente novamente.";
 }
 
+async function locationErrors(data: { city: string; state: string }) {
+  const message = cityValidationError(
+    await validateMunicipalityInState(data.state, data.city),
+  );
+  return message ? { city: [message] } : undefined;
+}
+
 export async function createStoreAction(
   _previousState: StoreFormState,
   formData: FormData,
@@ -45,6 +54,9 @@ export async function createStoreAction(
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
+
+  const invalidLocation = await locationErrors(parsed.data);
+  if (invalidLocation) return { fieldErrors: invalidLocation };
 
   let result;
 
@@ -80,6 +92,9 @@ export async function updateStoreAction(
   if (!parsed.success) {
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
+
+  const invalidLocation = await locationErrors(parsed.data);
+  if (invalidLocation) return { fieldErrors: invalidLocation };
 
   let result;
 

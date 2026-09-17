@@ -2,7 +2,7 @@
 
 ## Conceito: sala de operações contemporânea
 
-A Central de Comando deve parecer o espaço de trabalho diário de um líder de operação: precisa, concentrada e rápida, sem ser fria. A linguagem combina superfícies quentes de papel, estrutura grafite e verde mineral usado com disciplina.
+A Central de Comando deve parecer o espaço de trabalho diário de um líder de operação: precisa, concentrada e rápida, sem ser fria. A linguagem combina superfícies off-white, estrutura grafite, verde institucional e terracota usado com disciplina.
 
 O produto não busca espetáculo. A personalidade aparece na proporção, na tipografia, na densidade e no contraste entre navegação escura e área de trabalho clara. Gradientes decorativos, neon, glassmorphism, sombras pesadas e cards inflados não pertencem ao sistema.
 
@@ -10,7 +10,7 @@ O produto não busca espetáculo. A personalidade aparece na proporção, na tip
 
 1. **Decisão primeiro:** hierarquia visual acompanha urgência e ação, não decoração.
 2. **Densidade confortável:** tabelas e listas acomodam informação sem comprimir leitura.
-3. **Cor com função:** verde mineral conduz foco; status possuem paleta própria e restrita.
+3. **Cor com função:** verde institucional sustenta decisões; terracota marca seleção e destaque; status possuem paleta própria e restrita.
 4. **Forma discreta:** radius e sombra não competem com o conteúdo.
 5. **Significado redundante:** cor, ícone e texto sempre trabalham juntos em estados.
 6. **Desktop completo, mobile resolvido:** tabelas ganham representação móvel em vez de encolher.
@@ -32,8 +32,12 @@ O produto não busca espetáculo. A personalidade aparece na proporção, na tip
 | `--primary`       | `#326655` | verde mineral para ação e foco    |
 | `--primary-hover` | `#285446` | interação da cor primária         |
 | `--primary-soft`  | `#E0EBE5` | fundo contextual primário         |
+| `--accent`        | `#C86E4A` | terracota para seleção e destaque |
+| `--accent-hover`  | `#A55436` | interação do terracota            |
+| `--accent-light`  | `#E6B29D` | detalhes e ícones em fundo escuro |
+| `--accent-soft`   | `#F6E7E0` | fundo sutil de seleção e badges   |
 
-O verde mineral deve ocupar uma parcela pequena da tela. É reservado a ações primárias, foco, navegação selecionada e pequenos marcadores. Não usar grandes fundos verdes sem necessidade funcional.
+O verde mineral deve ocupar uma parcela pequena da tela. É reservado a ações primárias e contexto positivo. O terracota também é contido: identifica a rota ativa, pequenos marcadores, focus, badges e ações específicas. Nenhuma das duas cores deve dominar superfícies extensas.
 
 ### Status semânticos
 
@@ -70,7 +74,7 @@ Não usar números gigantes como recurso visual. KPIs devem ser comparáveis e a
 
 A escala parte de 4px: `4, 8, 12, 16, 20, 24, 32, 40, 48`. Usar 12–16px entre elementos diretamente relacionados, 24px dentro de painéis e 32–40px entre seções.
 
-O conteúdo principal tem largura máxima de `1280px`, sidebar de `244px` e topbar de `60px`.
+O conteúdo principal usa largura padrão de até `1440px` e até `1600px` em telas de tabela; formulários ficam em `980px`. A sidebar ocupa `260px` e a topbar `60px`.
 
 ## Radius e sombras
 
@@ -89,6 +93,7 @@ Não usar radius acima de 14px em superfícies de aplicação. Pílulas são res
 ### Button
 
 - `primary`: decisão principal do contexto;
+- `accent`: ação institucional ou destaque pontual, como criar uma unidade;
 - `secondary`: alternativa segura;
 - `quiet`: ação de baixa ênfase;
 - `danger`: ação destrutiva, sempre com texto explícito;
@@ -141,7 +146,7 @@ Alerts usam status semântico, título curto e consequência ou próximo passo. 
 
 ### Sidebar e Topbar
 
-A sidebar organiza, não domina. Itens têm 32–36px de altura, ícones Lucide de 16px e agrupamentos por contexto. A topbar mantém busca, notificações e identidade do proprietário em 60px.
+A sidebar organiza, não domina. Ela agrupa Visão, Gestão da rede, Comercial, Operação e Organização; somente rotas funcionais são links. Capacidades futuras aparecem como “Em breve”, sem URL. Itens têm 32–36px de altura, ícones Lucide de 16px e agrupamentos por contexto. O item ativo recebe indicador lateral terracota e fundo discreto. A topbar mantém contexto de página e identidade do usuário em 60px; as ações contextuais pertencem ao cabeçalho da página.
 
 ## Ícones
 
@@ -168,7 +173,7 @@ Emojis não são ícones de interface.
 
 ## Página de validação
 
-`/design-system` é uma rota interna temporária. Ela reúne shell, paleta, botões, campos, filtros, badges, métricas, tabela, paginação, estados, alerts e dialog. Os números e nomes são ilustrativos e não representam a operação real.
+`/design-system` é uma rota interna temporária. Ela reúne shell, paleta, botões, campos, filtros, badges, métricas, estados, alerts e dialog. Seu conteúdo é apenas uma referência visual e não representa dados ou módulos operacionais já implementados.
 
 Quando o primeiro módulo real for iniciado, a rota deve continuar disponível durante a maturação do sistema visual e ser removida ou protegida antes da produção pública.
 

@@ -27,6 +27,7 @@ const storedStore: Store = {
   ...storeValues,
   created_at: "2026-09-12T12:00:00Z",
   id: "40000000-0000-4000-8000-000000000041",
+  logo_path: null,
   updated_at: "2026-09-12T12:00:00Z",
 };
 
@@ -95,6 +96,21 @@ describe("comandos do cadastro de unidades", () => {
       value: undefined,
     });
     expect(gateway.delete).toHaveBeenCalledWith(storedStore.id);
+  });
+
+  it("traduz a proteção de histórico do banco para uma orientação amigável", async () => {
+    const gateway = createGateway({
+      delete: vi
+        .fn()
+        .mockResolvedValue({ reason: "referenced", success: false }),
+    });
+
+    await expect(deleteStoreRecord(gateway, storedStore.id)).resolves.toEqual({
+      message:
+        "Esta unidade possui histórico vinculado e não pode ser excluída. Inative o cadastro para preservá-lo.",
+      reason: "blocked",
+      success: false,
+    });
   });
 
   it("não consulta nem altera dados sem sessão válida", async () => {

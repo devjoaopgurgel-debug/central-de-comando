@@ -44,7 +44,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        "border-line text-ink-muted border-b bg-[#f4f1eb] px-4 py-3 text-[11px] font-bold tracking-[0.04em] uppercase",
+        "border-line text-ink-muted bg-surface-subtle border-b px-4 py-3 text-[11px] font-bold tracking-[0.04em] uppercase",
         className,
       )}
       scope="col"
@@ -60,7 +60,7 @@ export function TableRow({
   return (
     <tr
       className={cn(
-        "border-line/80 border-b transition-colors last:border-b-0 hover:bg-[#f6f4ef]",
+        "border-line/80 hover:bg-surface-subtle/70 border-b transition-colors last:border-b-0",
         className,
       )}
       {...props}

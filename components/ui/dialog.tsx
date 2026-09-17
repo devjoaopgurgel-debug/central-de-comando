@@ -39,7 +39,7 @@ export function Dialog({
     <dialog
       aria-describedby={description ? descriptionId : undefined}
       aria-labelledby={titleId}
-      className="rounded-dialog border-line bg-surface text-ink shadow-overlay m-auto w-[calc(100%-2rem)] max-w-lg border p-0 backdrop:bg-[#202522]/55"
+      className="rounded-dialog border-line bg-surface text-ink shadow-overlay backdrop:bg-ink/55 m-auto w-[calc(100%-2rem)] max-w-lg border p-0"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -72,7 +72,7 @@ export function Dialog({
       </header>
       <div className="px-5 py-5">{children}</div>
       {footer ? (
-        <footer className="border-line flex justify-end gap-2 border-t bg-[#f5f2ec] px-5 py-3.5">
+        <footer className="border-line bg-surface-subtle flex justify-end gap-2 border-t px-5 py-3.5">
           {footer}
         </footer>
       ) : null}

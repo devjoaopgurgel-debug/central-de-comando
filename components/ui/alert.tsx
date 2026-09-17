@@ -21,19 +21,19 @@ const alertStyles: Record<
   { className: string; icon: LucideIcon }
 > = {
   attention: {
-    className: "border-[#dfc69e] bg-[#f7ead6] text-[#704714]",
+    className: "border-attention/25 bg-attention-soft text-attention-ink",
     icon: AlertTriangle,
   },
   critical: {
-    className: "border-[#dfb5af] bg-[#f7e5e2] text-[#83372e]",
+    className: "border-critical/25 bg-critical-soft text-critical-ink",
     icon: CircleX,
   },
   healthy: {
-    className: "border-[#b7d1c2] bg-[#e5efe9] text-[#28553f]",
+    className: "border-healthy/25 bg-healthy-soft text-healthy-ink",
     icon: CircleCheck,
   },
   information: {
-    className: "border-[#bad0d6] bg-[#e4eef0] text-[#315660]",
+    className: "border-information/25 bg-information-soft text-information-ink",
     icon: Info,
   },
 };

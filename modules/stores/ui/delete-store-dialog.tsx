@@ -79,7 +79,7 @@ export function DeleteStoreDialog({
         </p>
         {state.message ? (
           <p
-            className="border-critical/30 text-critical mt-4 rounded-md border bg-[#f8e8e5] px-3 py-2.5 text-xs leading-5"
+            className="border-critical/30 text-critical bg-critical-soft mt-4 rounded-md border px-3 py-2.5 text-xs leading-5"
             role="alert"
           >
             {state.message}

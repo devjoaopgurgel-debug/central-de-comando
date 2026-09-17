@@ -28,7 +28,7 @@ export function Input({
         aria-describedby={descriptionId}
         aria-invalid={Boolean(error)}
         className={cn(
-          "rounded-control border-line bg-surface text-ink shadow-low disabled:bg-surface-muted disabled:text-ink-muted/60 min-h-10 w-full border px-3 text-sm placeholder:text-[#9a9a92] hover:border-[#bdb7ab]",
+          "rounded-control border-line bg-surface text-ink shadow-low disabled:bg-surface-muted disabled:text-ink-muted/60 placeholder:text-ink-subtle hover:border-line-strong min-h-10 w-full border px-3 text-sm",
           error && "border-critical",
           className,
         )}

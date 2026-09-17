@@ -126,6 +126,15 @@ export async function deleteStoreRecord(
     }
 
     const result = await gateway.delete(id);
+    if (!result.success && result.reason === "referenced") {
+      return {
+        message:
+          "Esta unidade possui histórico vinculado e não pode ser excluída. Inative o cadastro para preservá-lo.",
+        reason: "blocked",
+        success: false,
+      };
+    }
+
     return result.success
       ? result
       : { reason: "service_error", success: false };

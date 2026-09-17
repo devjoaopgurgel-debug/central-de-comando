@@ -31,7 +31,7 @@ export function Select({
           }
           aria-invalid={Boolean(error)}
           className={cn(
-            "rounded-control border-line bg-surface text-ink shadow-low disabled:bg-surface-muted disabled:text-ink-muted/60 min-h-10 w-full appearance-none border py-2 pr-9 pl-3 text-sm hover:border-[#bdb7ab]",
+            "rounded-control border-line bg-surface text-ink shadow-low disabled:bg-surface-muted disabled:text-ink-muted/60 hover:border-line-strong min-h-10 w-full appearance-none border py-2 pr-9 pl-3 text-sm",
             error && "border-critical",
             className,
           )}

@@ -1,9 +1,14 @@
 import { Building2 } from "lucide-react";
 import Link from "next/link";
 
+import { PageContainer } from "@/components/layout/page-container";
+
 export default function UnitNotFound() {
   return (
-    <main className="mx-auto grid min-h-[calc(100vh-60px)] w-full max-w-[1280px] place-items-center px-4 py-10 sm:px-6 lg:px-8">
+    <PageContainer
+      className="grid min-h-[calc(100vh-60px)] place-items-center py-10"
+      size="wide"
+    >
       <section className="rounded-dialog border-line bg-surface shadow-low w-full max-w-lg border p-8 text-center">
         <span className="bg-primary-soft text-primary mx-auto grid size-11 place-items-center rounded-full">
           <Building2 aria-hidden="true" className="size-5" />
@@ -22,6 +27,6 @@ export default function UnitNotFound() {
           Voltar para unidades
         </Link>
       </section>
-    </main>
+    </PageContainer>
   );
 }

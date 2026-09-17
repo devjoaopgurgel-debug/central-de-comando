@@ -2,6 +2,7 @@ import { FilterX, Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -63,19 +64,19 @@ export default async function UnitsPage({ searchParams }: UnitsPageProps) {
   const notice = first(params.notice);
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+    <PageContainer size="wide">
       <PageHeader
         actions={
           <Link
-            className="rounded-control border-primary bg-primary hover:bg-primary-hover inline-flex min-h-10 items-center gap-2 border px-4 py-2 text-sm font-semibold text-white transition-colors"
+            className="rounded-control border-accent bg-accent hover:bg-accent-hover inline-flex min-h-10 items-center gap-2 border px-4 py-2 text-sm font-semibold text-white transition-colors"
             href="/unidades/nova"
           >
             <Plus aria-hidden="true" className="size-4" />
             Nova unidade
           </Link>
         }
-        description="Cadastro mestre das unidades da rede, consultado diretamente no Supabase."
-        eyebrow="Gestão cadastral"
+        description="Cadastre, localize e mantenha as unidades da rede em uma visão única."
+        eyebrow="Rede"
         title="Unidades"
       />
 
@@ -185,6 +186,6 @@ export default async function UnitsPage({ searchParams }: UnitsPageProps) {
           />
         </Card>
       )}
-    </main>
+    </PageContainer>
   );
 }

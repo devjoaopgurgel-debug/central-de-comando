@@ -15,6 +15,7 @@ const baseStore: Store = {
   employees_count: 10,
   id: "10000000-0000-4000-8000-000000000001",
   is_active: true,
+  logo_path: null,
   manager_name: "Pessoa Gestora",
   name: "Unidade Norte",
   opening_date: "2020-01-01",

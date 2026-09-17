@@ -19,6 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { StateCityFields } from "@/modules/stores/ui/state-city-fields";
 import {
   STORE_OWNERSHIP_TYPES,
   STORE_OWNERSHIP_TYPE_LABELS,
@@ -98,23 +99,11 @@ export function StoreForm(props: StoreFormProps) {
             name="name"
             placeholder="Nome de identificação"
           />
-          <Input
-            defaultValue={store?.city}
-            error={state.fieldErrors?.city?.[0]}
-            id="city"
-            label="Cidade"
-            name="city"
-          />
-          <Input
-            autoCapitalize="characters"
-            className="uppercase"
-            defaultValue={store?.state}
-            error={state.fieldErrors?.state?.[0]}
-            id="state"
-            label="UF"
-            maxLength={2}
-            name="state"
-            placeholder="CE"
+          <StateCityFields
+            cityError={state.fieldErrors?.city?.[0]}
+            defaultCity={store?.city}
+            defaultState={store?.state}
+            stateError={state.fieldErrors?.state?.[0]}
           />
           <div className="sm:col-span-2">
             <Textarea
@@ -217,7 +206,7 @@ export function StoreForm(props: StoreFormProps) {
 
       {state.message ? (
         <p
-          className="border-critical/30 text-critical rounded-md border bg-[#f8e8e5] px-4 py-3 text-sm"
+          className="border-critical/30 text-critical bg-critical-soft rounded-md border px-4 py-3 text-sm"
           role="alert"
         >
           {state.message}

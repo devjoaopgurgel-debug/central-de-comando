@@ -5,6 +5,7 @@ import {
   STORE_STATUSES,
   STORE_UNIT_TYPES,
 } from "@/modules/stores/domain/store";
+import { isBrazilianState } from "@/lib/brazilian-states";
 
 const requiredText = (message: string) => z.string().trim().min(1, message);
 
@@ -63,7 +64,11 @@ export const storeFormSchema = z.object({
     .string()
     .trim()
     .transform((value) => value.toUpperCase())
-    .pipe(z.string().regex(/^[A-Z]{2}$/, "Informe a UF com duas letras.")),
+    .pipe(
+      z
+        .string()
+        .refine(isBrazilianState, "Selecione uma UF brasileira válida."),
+    ),
   status: z.enum(STORE_STATUSES, { error: "Selecione o status." }),
   unit_type: z.enum(STORE_UNIT_TYPES, {
     error: "Selecione o tipo de unidade.",

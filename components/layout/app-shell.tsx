@@ -28,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="bg-canvas min-h-screen">
       <Sidebar onClose={() => setSidebarOpen(false)} open={sidebarOpen} />
-      <div className="min-w-0 lg:pl-[244px]">
+      <div className="min-w-0 lg:pl-[260px]">
         <Topbar
           menuOpen={sidebarOpen}
           onMenuClick={() => setSidebarOpen(true)}

@@ -19,7 +19,7 @@ export function LoadingState({
           <div className="rounded-control bg-surface-muted size-8" />
           <div className="flex flex-1 flex-col justify-center gap-2">
             <div className="bg-surface-muted h-2.5 w-2/5 rounded-sm" />
-            <div className="h-2 w-3/5 rounded-sm bg-[#eeebe4]" />
+            <div className="bg-surface-subtle h-2 w-3/5 rounded-sm" />
           </div>
         </div>
       ))}

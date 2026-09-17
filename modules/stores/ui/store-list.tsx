@@ -72,7 +72,7 @@ export function StoreList({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-line border-b bg-[#f5f2ec]">
+            <tr className="border-line bg-surface-subtle border-b">
               {[
                 "Código",
                 "Unidade",

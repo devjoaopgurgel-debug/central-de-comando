@@ -1,108 +1,69 @@
-# Central de Comando
+# Central de Comando — Rede Rubens
 
-Sistema interno para autenticação e gestão completa do cadastro de unidades. A aplicação usa a estrutura já existente no Supabase e oferece lista, busca, filtros, detalhe, criação, edição e exclusão com confirmação.
-
-Não há cadastro público, recuperação de senha, login social, RBAC, perfis, papéis nem gestão de usuários nesta etapa.
+Aplicação interna para acompanhar a rede Rubens em uma única interface operacional. A V1 reúne visão executiva, unidades, comercial, operação, evidências e fornecedores. Não há cadastro público, RBAC, portal externo ou integração financeira.
 
 ## Stack
 
-- Next.js 16 com App Router, Server Components, Server Actions e `proxy.ts`;
-- React 19 e TypeScript em modo `strict`;
-- Tailwind CSS 4;
-- Supabase Auth, PostgreSQL e Row Level Security;
-- `@supabase/ssr` para sessão em cookies;
+- Next.js 16, React 19, TypeScript estrito e Tailwind CSS 4;
+- Supabase Auth, PostgreSQL, Storage privado e RLS;
+- Server Components, Server Actions e `@supabase/ssr`;
 - Zod, Vitest, ESLint e Prettier.
 
-## Configuração local
+## Módulos V1
 
-Requisitos: Node.js 20.9+ e npm 10+.
+- autenticação, logout e proteção de rotas;
+- Dashboard executivo, importações comerciais, indicadores e ranking;
+- unidades, logo, UF/cidade e detalhes operacionais;
+- ações e tarefas, checklists e auditorias;
+- visitas, agenda e manutenção;
+- documentos/evidências com Storage privado e URLs temporárias;
+- fornecedores, contatos e categorias;
+- Cadastros Gerais e Tutorial.
+
+## Execução local
+
+Requer Node.js 20.9+ e npm.
 
 ```bash
 npm ci
 cp .env.example .env.local
+npm run dev
 ```
 
-No PowerShell:
+No PowerShell, substitua `cp` por `Copy-Item`. Acesse `http://localhost:3000`.
 
-```powershell
-Copy-Item .env.example .env.local
-```
+## Variáveis de ambiente
 
-Preencha somente as variáveis públicas do projeto Supabase já configurado:
+Copie `.env.example` para `.env.local` e informe somente:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sua-chave-publica
 ```
 
-Não use `SUPABASE_SERVICE_ROLE_KEY`. A aplicação autentica com e-mail e senha diretamente no Supabase Auth e todas as operações de unidades usam a sessão autenticada e o RLS existente.
+Nunca use nem exponha `SUPABASE_SERVICE_ROLE_KEY`. A aplicação usa a sessão autenticada e políticas RLS. `.env.local` permanece ignorado pelo Git.
+
+## Banco e Storage
+
+As migrations locais estão em `supabase/migrations/` e precisam ser aplicadas manualmente, uma única vez, em ordem numérica. Esta aplicação não executa migrations, SQL remoto ou alterações de Auth automaticamente.
+
+Os buckets `store-logos` e `unit-documents` são privados. Logos e documentos usam caminhos UUID; documentos são abertos por signed URLs temporárias, que nunca são persistidas.
+
+## Qualidade
 
 ```bash
-npm run dev
+npm test
+npm run lint
+npm run typecheck
+npm run build
+git diff --check
+npm audit --omit=dev
 ```
 
-Acesse `http://localhost:3000`. Visitantes são enviados a `/login`; depois da autenticação, o destino inicial é `/unidades`.
+## Pendência de negócio
 
-## Banco existente
+O significado definitivo de **TC** nos dados comerciais ainda precisa de confirmação com Rubens. A V1 preserva o comportamento e o cabeçalho oficial existentes, sem reinterpretar essa métrica.
 
-A tabela `public.stores`, enums, constraint de código único, trigger de `updated_at`, grants e policy RLS já compõem o ambiente esperado. Esta etapa não cria nem aplica migration e não altera Auth, usuários, credenciais, políticas ou dados diretamente.
+## Deploy
 
-O arquivo `supabase/seed.sql` é intencionalmente vazio. Unidades reais são incluídas apenas pela interface autenticada. Consulte [DATABASE.md](./DATABASE.md) para o contrato atual.
-
-## Rotas
-
-| Rota                    | Acesso    | Finalidade                                               |
-| ----------------------- | --------- | -------------------------------------------------------- |
-| `/login`                | pública   | autenticação direta por e-mail e senha                   |
-| `/`                     | protegido | visão geral mínima                                       |
-| `/unidades`             | protegido | lista, busca, filtros e ações cadastrais                 |
-| `/unidades/nova`        | protegido | criação de unidade                                       |
-| `/unidades/[id]`        | protegido | detalhe cadastral e áreas futuras sem dados              |
-| `/unidades/[id]/editar` | protegido | edição dos campos permitidos, sem alteração do `id`      |
-| `/design-system`        | protegido | referência visual interna, fora da navegação operacional |
-
-## Regras principais
-
-- código no formato `UND-00`, único no banco;
-- textos obrigatórios validados no servidor;
-- UF normalizada em maiúsculas e limitada a duas letras;
-- quantidade de funcionários inteira e não negativa;
-- tipos e status traduzidos para português na interface;
-- sugestão automática do primeiro código disponível;
-- exclusão permanente somente após confirmação explícita;
-- página funcional com zero unidades e chamada para `Nova unidade`;
-- filtro independente para cadastros ativos, inativos ou ambos.
-
-## Comandos
-
-| Comando                 | Finalidade                           |
-| ----------------------- | ------------------------------------ |
-| `npm run dev`           | inicia o servidor de desenvolvimento |
-| `npm run build`         | gera o build de produção             |
-| `npm run lint`          | executa ESLint sem warnings          |
-| `npm run typecheck`     | valida os tipos sem emitir arquivos  |
-| `npm test`              | executa os testes de aplicação       |
-| `npm run test:coverage` | gera cobertura em `coverage/`        |
-| `npm run format:check`  | verifica a formatação                |
-| `npm run check`         | lint, tipos, testes e formatação     |
-
-## Checklist manual
-
-- [ ] abrir rota protegida sem sessão e confirmar o redirecionamento;
-- [ ] validar e-mail inválido e senha vazia no login;
-- [ ] receber `Email ou senha incorretos.` para credenciais inválidas;
-- [ ] entrar com uma conta Auth existente e recarregar a sessão;
-- [ ] sair e confirmar que as rotas protegidas voltam a exigir login;
-- [ ] validar a lista sem registros e o botão `Nova unidade`;
-- [ ] criar uma unidade e conferir a mensagem de sucesso;
-- [ ] tentar repetir o código e conferir o erro amigável;
-- [ ] buscar por nome, código ou cidade e combinar os filtros;
-- [ ] filtrar cadastros ativos, inativos e todos;
-- [ ] editar uma unidade sem alterar seu identificador interno;
-- [ ] abrir um UUID inexistente e conferir o estado 404;
-- [ ] cancelar a exclusão sem remover o registro;
-- [ ] confirmar a exclusão permanente e a mensagem de conclusão;
-- [ ] revisar login, lista, formulários, detalhe e diálogo em desktop e celular;
-- [ ] confirmar ausência de erros no console do navegador.
-
-Consulte [ARCHITECTURE.md](./ARCHITECTURE.md), [DATABASE.md](./DATABASE.md), [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) e [ROADMAP.md](./ROADMAP.md).
+O deploy não faz parte da execução local. Antes de publicar, aplique as migrations manualmente no ambiente correto, configure as variáveis públicas no provedor e execute todos os checks acima.

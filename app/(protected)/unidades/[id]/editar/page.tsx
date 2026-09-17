@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageContainer } from "@/components/layout/page-container";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -23,7 +24,7 @@ export default async function EditUnitPage({ params }: EditUnitPageProps) {
 
   if (!result.success) {
     return (
-      <main className="mx-auto w-full max-w-[980px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+      <PageContainer size="form">
         <Link
           className="text-primary mb-6 inline-flex items-center gap-1.5 text-xs font-bold"
           href="/unidades"
@@ -45,14 +46,14 @@ export default async function EditUnitPage({ params }: EditUnitPageProps) {
             title="Unidade indisponível"
           />
         </Card>
-      </main>
+      </PageContainer>
     );
   }
 
   const { store } = result;
 
   return (
-    <main className="mx-auto w-full max-w-[980px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8 lg:py-10">
+    <PageContainer size="form">
       <Link
         className="text-primary mb-5 inline-flex items-center gap-1.5 text-xs font-bold"
         href={`/unidades/${store.id}`}
@@ -68,6 +69,6 @@ export default async function EditUnitPage({ params }: EditUnitPageProps) {
       />
 
       <StoreForm mode="edit" store={store} />
-    </main>
+    </PageContainer>
   );
 }

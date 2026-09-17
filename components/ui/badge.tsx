@@ -3,10 +3,11 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/utils/cn";
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
-  variant?: "neutral" | "primary" | "strong";
+  variant?: "accent" | "neutral" | "primary" | "strong";
 };
 
 const variantClasses = {
+  accent: "border-accent/20 bg-accent-soft text-accent-hover",
   neutral: "border-line bg-surface-muted text-ink-muted",
   primary: "border-primary/15 bg-primary-soft text-primary-hover",
   strong: "border-sidebar bg-sidebar text-white",
