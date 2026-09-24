@@ -3,8 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Central de Comando",
-    template: "%s | Central de Comando",
+    default: "NEXO | Rede Rubens",
+    template: "%s | NEXO | Rede Rubens",
   },
   description: "Sistema de gestão e decisão para unidades.",
 };

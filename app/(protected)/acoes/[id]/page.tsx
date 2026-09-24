@@ -22,6 +22,7 @@ import {
 import { operationalDate } from "@/modules/commercial/analytics/periods";
 import { formatDate } from "@/utils/format";
 import { ContextDocuments } from "@/modules/documents/ui/context-documents";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 export default async function ActionDetail({
   params,
 }: {
@@ -78,6 +79,7 @@ export default async function ActionDetail({
                 Cancelar
               </button>
             </form>
+            <RecordDeleteDialog entityType="action_plan" id={plan.id} name={plan.title} reinforced />
           </>
         }
         description={`${plan.store.code} · ${plan.store.name} · ${plan.responsible_name} · prazo ${formatDate(plan.due_date)}${overdue ? " · Atrasada" : ""}`}

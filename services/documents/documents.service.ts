@@ -94,6 +94,7 @@ export async function listDocumentCategories() {
   const { data, error } = await supabase
     .from("document_categories")
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name");
   return error
@@ -104,7 +105,13 @@ export async function listDocumentCategories() {
 export async function createDocumentCategory(name: string) {
   const supabase = await client();
   if (!supabase) return unavailable();
+  const { data: deleted } = await supabase.from("document_categories").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+  if (deleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
   const { error } = await supabase.from("document_categories").insert({ name });
+  if (error?.code === "23505") {
+    const { data: racedDeleted } = await supabase.from("document_categories").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+    if (racedDeleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
+  }
   return error
     ? unavailable("Não foi possível salvar a categoria de documento.")
     : { success: true as const };
@@ -131,6 +138,7 @@ export async function listDocuments(filters: DocumentFilters = {}) {
   let query = supabase
     .from("documents")
     .select("*, stores!inner(id, code, name)")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (filters.storeId) query = query.eq("store_id", filters.storeId);
   if (filters.categoryId)
@@ -191,6 +199,7 @@ export async function listDocumentsForContext(
     .from("documents")
     .select("*, stores!inner(id, code, name)")
     .eq(column, context.id)
+    .is("deleted_at", null)
     .eq("is_archived", false)
     .order("created_at", { ascending: false });
   if (storeId) query = query.eq("store_id", storeId);
@@ -213,6 +222,7 @@ export async function getDocument(id: string) {
     .from("documents")
     .select("*, stores!inner(id, code, name)")
     .eq("id", id)
+    .is("deleted_at", null)
     .maybeSingle();
   if (error) return unavailable();
   const item = data ? mapDocument(data as Record<string, unknown>) : null;

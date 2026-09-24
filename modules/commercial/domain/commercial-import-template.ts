@@ -4,7 +4,7 @@ export const COMMERCIAL_IMPORT_TEMPLATE_FILE_NAME =
 export const COMMERCIAL_IMPORT_TEMPLATE_HEADERS = [
   "Unidade",
   "Data",
-  "Receita",
+  "Venda",
   "Meta",
   "LY",
   "Ticket Médio",
@@ -19,20 +19,18 @@ const headerStyle = {
 };
 
 const instructionRows = [
-  ["Como preencher", "Orientação"],
-  ["Unidade", "Informe o código cadastrado, por exemplo UND-01."],
-  ["Data", "Use o formato DD/MM/AAAA."],
-  ["Receita", "Campo obrigatório. Informe um valor monetário não negativo."],
-  [
-    "Campos opcionais",
-    "Meta, LY, Ticket Médio, TC e Venda de Produtos podem ficar vazios.",
-  ],
-  ["Valores monetários", "Use números ou valores em reais, como 1234,56."],
-  ["TC", "Informe apenas número inteiro não negativo."],
-  ["Linhas", "Use uma linha para cada combinação de unidade e data."],
-  ["Duplicidades", "Não repita a mesma unidade e data no mesmo arquivo."],
-  ["Cabeçalhos", "Não renomeie nem altere a ordem dos cabeçalhos."],
-  ["Fórmulas", "Evite fórmulas complexas; prefira valores já calculados."],
+  ["Campo", "Como preencher"],
+  ["Unidade", "Identifica a loja/unidade da rede."],
+  ["Data", "Data à qual os dados se referem."],
+  ["Venda", "Valor total vendido pela unidade naquela data."],
+  ["Meta", "Objetivo de venda."],
+  ["LY", "Venda do mesmo período do ano anterior."],
+  ["Ticket Médio (TM)", "Valor médio gasto por cliente."],
+  ["TC", "Quantidade de clientes atendidos."],
+  ["Venda de Produtos", "Valor vendido especificamente em produtos, quando informado."],
+  ["Obrigatórios", "Unidade, Data e Venda são obrigatórios. Os demais campos são opcionais."],
+  ["Relação útil", "TM ≈ Venda ÷ TC. Essa explicação não altera os dados preenchidos."],
+  ["Exemplo", "UND-01 · 18/09/2026 · Venda R$ 15.000 · Meta R$ 20.000 · LY R$ 16.000 · TM R$ 1.000 · TC 15 clientes · Venda de Produtos R$ 3.500"],
 ] as const;
 
 /** The browser-only downloader writes this declaration directly to an XLSX file. */
@@ -55,7 +53,7 @@ export function buildCommercialImportTemplateSheets() {
           value,
         })),
       ],
-      sheet: "Importação",
+      sheet: "Dados",
       showGridLines: true,
       stickyRowsCount: 1,
     },

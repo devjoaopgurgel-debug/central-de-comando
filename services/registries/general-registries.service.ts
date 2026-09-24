@@ -24,6 +24,7 @@ async function listCategories(table: "action_categories" | "checklist_categories
   const { data, error } = await supabase
     .from(table)
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name", { ascending: true });
   return error
@@ -41,6 +42,7 @@ export async function listResponsibles() {
   const { data, error } = await supabase
     .from("responsibles")
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name", { ascending: true });
   return error
@@ -54,7 +56,13 @@ export async function createCategory(
 ) {
   const supabase = await client();
   if (!supabase) return unavailable();
+  const { data: deleted } = await supabase.from(table).select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+  if (deleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
   const { error } = await supabase.from(table).insert({ name });
+  if (error?.code === "23505") {
+    const { data: racedDeleted } = await supabase.from(table).select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+    if (racedDeleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
+  }
   return error
     ? unavailable("Não foi possível salvar esta categoria.")
     : { success: true as const };
@@ -81,12 +89,18 @@ export async function createResponsible(values: {
 }) {
   const supabase = await client();
   if (!supabase) return unavailable();
+  const { data: deleted } = await supabase.from("responsibles").select("id").eq("name", values.name).not("deleted_at", "is", null).maybeSingle();
+  if (deleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
   const { error } = await supabase.from("responsibles").insert({
     email: values.email || null,
     name: values.name,
     phone: values.phone || null,
     role: values.role || null,
   });
+  if (error?.code === "23505") {
+    const { data: racedDeleted } = await supabase.from("responsibles").select("id").eq("name", values.name).not("deleted_at", "is", null).maybeSingle();
+    if (racedDeleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
+  }
   return error
     ? unavailable("Não foi possível salvar este responsável.")
     : { success: true as const };

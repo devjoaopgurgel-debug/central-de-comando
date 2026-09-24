@@ -43,7 +43,7 @@ export function DownloadImportTemplate({
       size={compact ? "compact" : "default"}
       variant="secondary"
     >
-      {downloading ? "Gerando modelo…" : "Baixar modelo Excel"}
+      {downloading ? "Gerando modelo…" : "Baixar modelo oficial"}
     </Button>
   );
 }

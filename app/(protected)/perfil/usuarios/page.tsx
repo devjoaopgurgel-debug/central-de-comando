@@ -1,0 +1,14 @@
+import { redirect } from "next/navigation";
+import { UserPlus } from "lucide-react";
+import Link from "next/link";
+import { InviteUserForm } from "@/app/(protected)/perfil/usuarios/invite-user-form";
+import { ManagedUserActions } from "@/app/(protected)/perfil/usuarios/user-actions";
+import { PageContainer } from "@/components/layout/page-container";
+import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { userRoleLabel } from "@/modules/auth/domain/user-profile";
+import { listManagedUsers, requireAdmin } from "@/services/auth/user-profiles.service";
+import { formatDateTime } from "@/utils/format";
+
+export default async function UserManagementPage(){const authorization=await requireAdmin();if(!authorization.success) redirect("/perfil?mensagem=sem-permissao");const result=await listManagedUsers();return <PageContainer size="wide"><PageHeader description="Adicione pessoas à rede e compartilhe o link de primeiro acesso pelo canal de sua preferência." eyebrow="Conta" title="Gestão de usuários" actions={<Link className="rounded-control bg-primary inline-flex min-h-10 items-center gap-2 px-4 text-sm font-bold text-white" href="#novo-usuario"><UserPlus className="size-4"/>Adicionar usuário</Link>}/><div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">{result.success?<Card className="overflow-x-auto"><table className="min-w-[760px] w-full text-left text-sm"><thead className="bg-surface-muted text-ink-muted text-xs"><tr><th className="px-4 py-3">Usuário</th><th className="px-4 py-3">Acesso</th><th className="px-4 py-3">Criado em</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Ações</th></tr></thead><tbody className="divide-line divide-y">{result.users.map(user=><tr key={user.userId}><td className="px-4 py-3"><p className="font-semibold">{user.displayName || user.email}</p>{user.displayName?<p className="text-ink-muted mt-0.5 text-xs">{user.email}</p>:null}</td><td className="px-4 py-3">{user.role?userRoleLabel[user.role]:"Sem perfil"}</td><td className="px-4 py-3 text-ink-muted">{formatDateTime(user.createdAt)}</td><td className="px-4 py-3">{user.status}</td><td className="px-4 py-3">{user.role==="USER"?<ManagedUserActions email={user.email} name={user.displayName||user.email} status={user.status} userId={user.userId}/>:"—"}</td></tr>)}</tbody></table></Card>:<Alert title="Não foi possível carregar os usuários" tone="critical">{result.message}</Alert>}<Card className="p-5" id="novo-usuario"><h2 className="text-ink text-base font-bold">Adicionar usuário</h2><p className="text-ink-muted mt-1 text-xs leading-5">Nenhum e-mail será enviado pelo NEXO. Ao concluir, copie o link e compartilhe-o diretamente com a pessoa.</p><div className="mt-5"><InviteUserForm/></div></Card></div></PageContainer>}

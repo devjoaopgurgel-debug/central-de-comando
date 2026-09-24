@@ -33,6 +33,14 @@ export default async function DocumentsPage({
     listStores(),
   ]);
   const items = result.success ? result.items : [];
+  const hasFilters = Boolean(
+    params.busca ||
+      params.unidade ||
+      params.categoria ||
+      params.tipo ||
+      params.validade ||
+      (params.status && params.status !== "ativos"),
+  );
   const today = result.success
     ? result.today
     : new Date().toISOString().slice(0, 10);
@@ -51,7 +59,7 @@ export default async function DocumentsPage({
           </Link>
         }
       />
-      <form className="border-line bg-surface mt-6 grid gap-3 border p-4 md:grid-cols-3 xl:grid-cols-6">
+      <form className="border-line bg-surface mt-6 grid gap-3 border p-4 md:grid-cols-4">
         <input
           className="rounded-control border-line min-h-10 border px-3 text-sm"
           defaultValue={params.busca}
@@ -86,26 +94,6 @@ export default async function DocumentsPage({
         </select>
         <select
           className="rounded-control border-line min-h-10 border px-3 text-sm"
-          defaultValue={params.tipo}
-          name="tipo"
-        >
-          <option value="">Todos os tipos</option>
-          {[
-            "pdf",
-            "png",
-            "jpg",
-            "jpeg",
-            "webp",
-            "xls",
-            "xlsx",
-            "doc",
-            "docx",
-          ].map((type) => (
-            <option key={type}>{type.toUpperCase()}</option>
-          ))}
-        </select>
-        <select
-          className="rounded-control border-line min-h-10 border px-3 text-sm"
           defaultValue={params.status ?? "ativos"}
           name="status"
         >
@@ -113,23 +101,24 @@ export default async function DocumentsPage({
           <option value="arquivados">Arquivados</option>
           <option value="todos">Todos</option>
         </select>
-        <select
-          className="rounded-control border-line min-h-10 border px-3 text-sm"
-          defaultValue={params.validade}
-          name="validade"
-        >
-          <option value="">Qualquer validade</option>
-          <option value="expired">Vencidos</option>
-          <option value="soon">Vencem em 30 dias</option>
-          <option value="valid">Válidos</option>
-          <option value="without_expiry">Sem validade</option>
-        </select>
+        <details className="border-line border px-3 py-2 text-xs font-bold md:col-span-2">
+          <summary className="cursor-pointer">Mais filtros</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <select className="rounded-control border-line min-h-10 border px-3 text-sm" defaultValue={params.tipo} name="tipo"><option value="">Todos os tipos</option>{["pdf", "png", "jpg", "jpeg", "webp", "xls", "xlsx", "doc", "docx"].map((type) => <option key={type}>{type.toUpperCase()}</option>)}</select>
+            <select className="rounded-control border-line min-h-10 border px-3 text-sm" defaultValue={params.validade} name="validade"><option value="">Qualquer validade</option><option value="expired">Vencidos</option><option value="soon">Vencem em 30 dias</option><option value="valid">Válidos</option><option value="without_expiry">Sem validade</option></select>
+          </div>
+        </details>
         <button
-          className="rounded-control border-line min-h-10 border px-4 text-sm font-bold md:col-span-3 xl:col-span-6"
+          className="rounded-control border-line min-h-10 border px-4 text-sm font-bold md:col-span-4"
           type="submit"
         >
           Aplicar filtros
         </button>
+        {hasFilters ? (
+          <Link className="text-primary text-center text-xs font-bold md:col-span-4" href="/documentos">
+            Limpar filtros
+          </Link>
+        ) : null}
       </form>
       <div className="mt-5 grid gap-3">
         {items.length ? (

@@ -329,7 +329,7 @@ export function DesignSystemShowcase() {
         </section>
 
         <footer className="border-line text-ink-muted flex flex-col justify-between gap-2 border-t py-6 text-[11px] sm:flex-row">
-          <p>Central de Comando · Design system v0.2</p>
+          <p>NEXO | Rede Rubens · Design system v0.2</p>
           <p>Validação interna · conteúdo ilustrativo</p>
         </footer>
       </PageContainer>

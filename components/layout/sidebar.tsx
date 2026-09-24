@@ -1,20 +1,30 @@
 "use client";
 
-import { LogOut, X } from "lucide-react";
+import { ChevronDown, LogOut, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import { navigationGroups } from "@/components/layout/navigation";
 import { logoutAction } from "@/modules/auth/application/logout";
 import { cn } from "@/utils/cn";
+import type { UserRole } from "@/modules/auth/domain/user-profile";
 
 type SidebarProps = {
   onClose: () => void;
   open: boolean;
+  profile: { displayName: string | null; email: string; role: UserRole } | null;
 };
 
-export function Sidebar({ onClose, open }: SidebarProps) {
+export function Sidebar({ onClose, open, profile }: SidebarProps) {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const currentSectionIsMore = navigationGroups.some(
+    (group) =>
+      group.collapsible &&
+      group.items.some((item) => item.href && pathname.startsWith(item.href)),
+  );
+  const isMoreOpen = moreOpen || currentSectionIsMore;
 
   return (
     <>
@@ -48,7 +58,7 @@ export function Sidebar({ onClose, open }: SidebarProps) {
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold">
-                Central de Comando
+                NEXO
               </span>
               <span className="text-sidebar-muted block text-[10px]">
                 Rede Rubens
@@ -69,10 +79,32 @@ export function Sidebar({ onClose, open }: SidebarProps) {
           <div className="grid gap-5">
             {navigationGroups.map((group) => (
               <section aria-label={group.label} key={group.label}>
-                <p className="text-sidebar-subtle mb-2 px-2 text-[9px] font-extrabold tracking-[0.16em] uppercase">
-                  {group.label}
-                </p>
-                <ul className="grid gap-0.5">
+                {group.collapsible ? (
+                  <button
+                    aria-controls="more-navigation"
+                    aria-expanded={isMoreOpen}
+                    className="text-sidebar-subtle mb-2 flex min-h-8 w-full items-center justify-between rounded-control px-2 text-left text-[9px] font-extrabold tracking-[0.16em] uppercase hover:bg-white/6 hover:text-white"
+                    onClick={() => setMoreOpen((value) => !value)}
+                    type="button"
+                  >
+                    {group.label}
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn(
+                        "size-3 transition-transform",
+                        isMoreOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
+                ) : (
+                  <p className="text-sidebar-subtle mb-2 px-2 text-[9px] font-extrabold tracking-[0.16em] uppercase">
+                    {group.label}
+                  </p>
+                )}
+                <ul
+                  className={cn("grid gap-0.5", group.collapsible && !isMoreOpen && "hidden")}
+                  id={group.collapsible ? "more-navigation" : undefined}
+                >
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const isCurrent =
@@ -138,19 +170,19 @@ export function Sidebar({ onClose, open }: SidebarProps) {
         </nav>
 
         <div className="border-t border-white/10 p-3">
-          <div className="flex items-center gap-2.5 px-2.5 py-2">
+          <Link className="rounded-control hover:bg-white/8 flex items-center gap-2.5 px-2.5 py-2" href="/perfil" onClick={onClose}>
             <span className="text-sidebar bg-accent-light grid size-8 place-items-center rounded-full text-[10px] font-extrabold">
-              RR
+              {(profile?.displayName || profile?.email || "N").slice(0, 2).toUpperCase()}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-xs font-semibold">
-                Rubens
+                {profile?.displayName || profile?.email || "Meu perfil"}
               </span>
               <span className="text-sidebar-subtle block text-[9px]">
-                Acesso interno
+                <span className="inline-flex items-center gap-1"><UserRound className="size-2.5" />Meu perfil</span>
               </span>
             </span>
-          </div>
+          </Link>
           <form action={logoutAction}>
             <button
               className="text-sidebar-muted rounded-control mt-1 inline-flex min-h-9 w-full items-center gap-2 px-2.5 text-xs font-semibold transition-colors hover:bg-white/8 hover:text-white"

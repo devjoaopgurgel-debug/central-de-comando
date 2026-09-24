@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ImportStatusBadge } from "@/modules/commercial/ui/import-status-badge";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 import { getDataImport } from "@/services/commercial/data-imports.service";
 import { formatDateTime } from "@/utils/format";
 
@@ -48,29 +49,29 @@ export default async function ImportDetailPage({
       </PageContainer>
     );
   const { import: item, errors } = result;
+  const completed = item.status === "COMPLETED" || item.status === "COMPLETED_WITH_ERRORS";
   return (
     <PageContainer size="wide">
       <PageHeader
-        actions={<ImportStatusBadge status={item.status} />}
+        actions={<><ImportStatusBadge status={item.status} />{completed ? <><Link className="rounded-control border-line bg-surface inline-flex min-h-10 items-center border px-4 text-sm font-bold" href="/indicadores">Ver indicadores</Link><Link className="rounded-control border-line bg-surface inline-flex min-h-10 items-center border px-4 text-sm font-bold" href="/ranking">Ver ranking</Link></> : null}<RecordDeleteDialog entityType="data_import" id={item.id} name={item.original_file_name} /><Link className="rounded-control border-accent bg-accent inline-flex min-h-10 items-center border px-4 text-sm font-bold text-white" href="/importacoes/nova">Importar outra planilha</Link></>}
         description={item.original_file_name}
         eyebrow="Comercial"
-        title="Detalhes da importação"
+        title={completed ? "Importação concluída" : "Detalhes da importação"}
       />
       <dl className="border-line mt-7 grid gap-4 border-y py-5 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Arquivo", item.original_file_name],
-          ["Tipo", "Métricas comerciais"],
-          ["Início", formatDateTime(item.started_at)],
+          ["Data", formatDateTime(item.started_at)],
           [
             "Conclusão",
             item.completed_at
               ? formatDateTime(item.completed_at)
               : "Em processamento",
           ],
-          ["Total", item.total_rows],
-          ["Inseridas", item.inserted_rows],
+          ["Linhas", item.total_rows],
+          ["Importadas", item.inserted_rows],
           ["Atualizadas", item.updated_rows],
-          ["Rejeitadas", item.rejected_rows],
+          ["Com problema", item.rejected_rows],
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="text-ink-muted text-[10px] font-bold tracking-wide uppercase">
@@ -91,9 +92,9 @@ export default async function ImportDetailPage({
       ) : null}
       {errors.length ? (
         <section className="mt-8">
-          <h2 className="text-ink text-base font-bold">Linhas rejeitadas</h2>
+          <h2 className="text-ink text-base font-bold">Linhas com problema</h2>
           <p className="text-ink-muted mt-1 text-sm">
-            Cada erro abaixo foi registrado com a importação confirmada.
+            Estas linhas não foram importadas. Corrija a planilha e envie novamente quando quiser.
           </p>
           <div className="mt-4">
             <TableContainer>
@@ -101,8 +102,6 @@ export default async function ImportDetailPage({
                 <thead>
                   <tr>
                     <TableHead>Linha</TableHead>
-                    <TableHead>Campo</TableHead>
-                    <TableHead>Valor</TableHead>
                     <TableHead>Problema</TableHead>
                   </tr>
                 </thead>
@@ -110,8 +109,6 @@ export default async function ImportDetailPage({
                   {errors.map((error) => (
                     <TableRow key={error.id}>
                       <TableCell data-numeric>{error.row_number}</TableCell>
-                      <TableCell>{error.field_name ?? "Linha"}</TableCell>
-                      <TableCell>{error.raw_value ?? "—"}</TableCell>
                       <TableCell className="text-critical">
                         {error.error_message}
                       </TableCell>
@@ -127,10 +124,9 @@ export default async function ImportDetailPage({
           <div className="flex items-center gap-3">
             <CheckCircle2 aria-hidden="true" className="text-healthy size-5" />
             <div>
-              <h2 className="text-sm font-bold">Nenhuma linha rejeitada</h2>
+          <h2 className="text-sm font-bold">Tudo certo nesta importação</h2>
               <p className="text-ink-muted mt-1 text-xs">
-                Todas as linhas confirmadas foram processadas sem erros de
-                validação.
+                Não encontramos linhas com problema.
               </p>
             </div>
           </div>

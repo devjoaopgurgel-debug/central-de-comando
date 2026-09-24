@@ -354,6 +354,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      change_history: {
+        Row: {
+          action: "CREATED" | "UPDATED" | "STATUS_CHANGED" | "DELETED" | "RESTORED" | "VERSION_RESTORED";
+          actor_user_id: string | null;
+          after_data: Json | null;
+          before_data: Json | null;
+          entity_id: string;
+          entity_type: string;
+          id: string;
+          metadata: Json | null;
+          occurred_at: string;
+          reverted_from_history_id: string | null;
+        };
+        Insert: {
+          action: "CREATED" | "UPDATED" | "STATUS_CHANGED" | "DELETED" | "RESTORED" | "VERSION_RESTORED";
+          actor_user_id?: string | null;
+          after_data?: Json | null;
+          before_data?: Json | null;
+          entity_id: string;
+          entity_type: string;
+          id?: string;
+          metadata?: Json | null;
+          occurred_at?: string;
+          reverted_from_history_id?: string | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
       commercial_metrics: {
         Row: {
           average_ticket: number | null;
@@ -459,12 +487,14 @@ export type Database = {
         Row: {
           completed_at: string | null;
           created_at: string;
+          deleted_at: string | null;
           failure_message: string | null;
           id: string;
           import_type: Database["public"]["Enums"]["data_import_type"];
           inserted_rows: number;
           original_file_name: string;
           rejected_rows: number;
+          reversal_tracking_complete: boolean;
           started_at: string;
           status: Database["public"]["Enums"]["data_import_status"];
           total_rows: number;
@@ -473,12 +503,14 @@ export type Database = {
         Insert: {
           completed_at?: string | null;
           created_at?: string;
+          deleted_at?: string | null;
           failure_message?: string | null;
           id?: string;
           import_type: Database["public"]["Enums"]["data_import_type"];
           inserted_rows?: number;
           original_file_name: string;
           rejected_rows?: number;
+          reversal_tracking_complete?: boolean;
           started_at?: string;
           status?: Database["public"]["Enums"]["data_import_status"];
           total_rows: number;
@@ -487,16 +519,54 @@ export type Database = {
         Update: {
           completed_at?: string | null;
           created_at?: string;
+          deleted_at?: string | null;
           failure_message?: string | null;
           id?: string;
           import_type?: Database["public"]["Enums"]["data_import_type"];
           inserted_rows?: number;
           original_file_name?: string;
           rejected_rows?: number;
+          reversal_tracking_complete?: boolean;
           started_at?: string;
           status?: Database["public"]["Enums"]["data_import_status"];
           total_rows?: number;
           updated_rows?: number;
+        };
+        Relationships: [];
+      };
+      data_import_changes: {
+        Row: {
+          after_data: Json;
+          before_data: Json | null;
+          created_at: string;
+          id: string;
+          import_id: string;
+          metric_date: string;
+          metric_id: string;
+          operation: "CREATED" | "UPDATED";
+          store_id: string;
+        };
+        Insert: {
+          after_data: Json;
+          before_data?: Json | null;
+          created_at?: string;
+          id?: string;
+          import_id: string;
+          metric_date: string;
+          metric_id: string;
+          operation: "CREATED" | "UPDATED";
+          store_id: string;
+        };
+        Update: {
+          after_data?: Json;
+          before_data?: Json | null;
+          created_at?: string;
+          id?: string;
+          import_id?: string;
+          metric_date?: string;
+          metric_id?: string;
+          operation?: "CREATED" | "UPDATED";
+          store_id?: string;
         };
         Relationships: [];
       };
@@ -936,8 +1006,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_profiles: {
+        Row: {
+          created_at: string;
+          display_name: string | null;
+          password_initialized_at: string | null;
+          role: "ADMIN" | "USER";
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          display_name?: string | null;
+          password_initialized_at?: string | null;
+          role?: "ADMIN" | "USER";
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string | null;
+          password_initialized_at?: string | null;
+          role?: "ADMIN" | "USER";
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
-    Views: Record<never, never>;
+    Views: {
+      soft_deleted_records: {
+        Row: { deleted_at: string; entity_id: string; entity_type: string; record_name: string; store_name: string | null };
+        Relationships: [];
+      };
+    };
     Functions: {
       create_audit_with_snapshot: {
         Args: {
@@ -949,6 +1051,63 @@ export type Database = {
         };
         Returns: string;
       };
+      apply_data_import_metric: {
+        Args: {
+          p_average_ticket: number | null;
+          p_import_id: string;
+          p_metric_date: string;
+          p_product_sales: number | null;
+          p_revenue: number;
+          p_revenue_last_year: number | null;
+          p_store_id: string;
+          p_target_revenue: number | null;
+          p_transaction_count: number | null;
+        };
+        Returns: string;
+      };
+      abort_data_import: {
+        Args: { p_failure_message: string; p_import_id: string };
+        Returns: boolean;
+      };
+      finalize_data_import: {
+        Args: {
+          p_import_id: string;
+          p_inserted_rows: number;
+          p_rejected_rows: number;
+          p_status: Database["public"]["Enums"]["data_import_status"];
+          p_updated_rows: number;
+        };
+        Returns: boolean;
+      };
+      restore_history_version: {
+        Args: { p_history_id: string };
+        Returns: boolean;
+      };
+      restore_soft_deleted_record: {
+        Args: { p_entity_id: string; p_entity_type: string };
+        Returns: boolean;
+      };
+      permanently_delete_soft_deleted_records: {
+        Args: { p_actor_user_id: string; p_items: Json };
+        Returns: number;
+      };
+      permanently_delete_soft_deleted_imports: {
+        Args: { p_actor_user_id: string; p_import_ids: string[] };
+        Returns: number;
+      };
+      permanently_delete_soft_deleted_document: {
+        Args: { p_actor_user_id: string; p_document_id: string };
+        Returns: string;
+      };
+      purge_change_history_events: {
+        Args: { p_actor_user_id?: string | null; p_clear_all?: boolean; p_event_ids?: string[] | null };
+        Returns: number;
+      };
+      soft_delete_record: {
+        Args: { p_entity_id: string; p_entity_type: string };
+        Returns: boolean;
+      };
+      is_current_user_admin: { Args: Record<never, never>; Returns: boolean };
     };
     Enums: {
       action_plan_priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";

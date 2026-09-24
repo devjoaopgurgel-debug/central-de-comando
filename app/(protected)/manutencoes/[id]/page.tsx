@@ -13,6 +13,7 @@ import {
 import { getMaintenance } from "@/services/maintenance/maintenance.service";
 import { formatDate, formatDateTime } from "@/utils/format";
 import { ContextDocuments } from "@/modules/documents/ui/context-documents";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 const money = (value: number | null) =>
   value === null
     ? "—"
@@ -94,6 +95,7 @@ export default async function MaintenanceDetail({
                 </button>
               </form>
             )}
+            <RecordDeleteDialog entityType="maintenance_request" id={item.id} name={item.title} reinforced />
           </>
         }
         description={`${item.store.code} · ${item.store.name} · ${item.maintenance_type_name_snapshot}`}

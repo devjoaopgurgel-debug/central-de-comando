@@ -3,18 +3,12 @@ import "server-only";
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
-import { buildCommercialMetricUpsertPayload } from "@/modules/commercial/application/build-commercial-metric-upsert";
-import { classifyCommercialMetricOperations } from "@/modules/commercial/application/classify-commercial-metric-operations";
 import { getCompletedImportStatus } from "@/modules/commercial/application/classify-commercial-metric-operations";
 import { previewCommercialImport } from "@/modules/commercial/application/parse-commercial-import";
 import type {
   CommercialImportDraft,
   CommercialImportPreview,
 } from "@/modules/commercial/domain/commercial-import";
-import {
-  COMMERCIAL_METRIC_CONFLICT_TARGET,
-  type CommercialMetricInput,
-} from "@/modules/commercial/domain/commercial-metric";
 import type {
   DataImport,
   DataImportError,
@@ -70,7 +64,8 @@ async function buildPreview(
 ): Promise<CommercialImportPreview | ImportFailure> {
   const { data: stores, error } = await supabase
     .from("stores")
-    .select("id, code, name");
+    .select("id, code, name")
+    .is("deleted_at", null);
   if (error) {
     return failure(
       "service_error",
@@ -114,6 +109,7 @@ export async function listDataImports(
     let query = supabase
       .from("data_imports")
       .select("*")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false });
     if (options.limit) query = query.limit(options.limit);
     const { data, error } = await query;
@@ -144,6 +140,7 @@ export async function getDataImport(
       .from("data_imports")
       .select("*")
       .eq("id", id)
+      .is("deleted_at", null)
       .maybeSingle();
     if (importError)
       return failure(
@@ -171,51 +168,20 @@ export async function getDataImport(
   }
 }
 
-async function existingMetricKeys(
-  supabase: AuthenticatedClient,
-  metrics: readonly CommercialMetricInput[],
-): Promise<Set<string> | ImportFailure> {
-  const storeIds = [...new Set(metrics.map((metric) => metric.store_id))];
-  const dates = [...new Set(metrics.map((metric) => metric.metric_date))];
-  const existing = new Set<string>();
-  for (let storeStart = 0; storeStart < storeIds.length; storeStart += 100) {
-    const storeBatch = storeIds.slice(storeStart, storeStart + 100);
-    for (let dateStart = 0; dateStart < dates.length; dateStart += 100) {
-      const dateBatch = dates.slice(dateStart, dateStart + 100);
-      const { data, error } = await supabase
-        .from("commercial_metrics")
-        .select("store_id, metric_date")
-        .in("store_id", storeBatch)
-        .in("metric_date", dateBatch);
-      if (error) {
-        return failure(
-          "service_error",
-          "Não foi possível conferir métricas já importadas.",
-        );
-      }
-      for (const row of data ?? [])
-        existing.add(`${row.store_id}:${row.metric_date}`);
-    }
-  }
-  return existing;
-}
-
 async function failImport(
   supabase: AuthenticatedClient,
   importId: string,
+  failureMessage = "Não foi possível concluir a importação. Tente novamente.",
 ): Promise<ImportFailure> {
-  await supabase
-    .from("data_imports")
-    .update({
-      completed_at: new Date().toISOString(),
-      failure_message:
-        "Não foi possível concluir a importação. Tente novamente.",
-      status: "FAILED",
-    })
-    .eq("id", importId);
+  const { error } = await supabase.rpc("abort_data_import", {
+    p_failure_message: failureMessage,
+    p_import_id: importId,
+  });
   return failure(
     "service_error",
-    "Não foi possível concluir a importação. Tente novamente.",
+    error
+      ? `${failureMessage} Não foi possível desfazer as alterações parciais automaticamente.`
+      : failureMessage,
   );
 }
 
@@ -250,25 +216,33 @@ export async function confirmDataImport(
       return failure("service_error", "Não foi possível iniciar a importação.");
     }
 
-    const metrics = preview.validRows.map((row) => ({
-      ...row.metric!,
-      data_import_id: batch.id,
-    }));
-    const existing = await existingMetricKeys(supabase, metrics);
-    if ("success" in existing) return failImport(supabase, batch.id);
-    const { insertedRows, updatedRows } = classifyCommercialMetricOperations(
-      metrics,
-      existing,
-    );
-
-    for (let start = 0; start < metrics.length; start += 500) {
-      const payload = buildCommercialMetricUpsertPayload(
-        metrics.slice(start, start + 500),
+    let insertedRows = 0;
+    let updatedRows = 0;
+    for (const row of preview.validRows) {
+      const metric = row.metric!;
+      const { data: operation, error } = await supabase.rpc(
+        "apply_data_import_metric",
+        {
+          p_average_ticket: metric.average_ticket,
+          p_import_id: batch.id,
+          p_metric_date: metric.metric_date,
+          p_product_sales: metric.product_sales,
+          p_revenue: metric.revenue,
+          p_revenue_last_year: metric.revenue_last_year,
+          p_store_id: metric.store_id,
+          p_target_revenue: metric.target_revenue,
+          p_transaction_count: metric.transaction_count,
+        },
       );
-      const { error } = await supabase
-        .from("commercial_metrics")
-        .upsert(payload, { onConflict: COMMERCIAL_METRIC_CONFLICT_TARGET });
-      if (error) return failImport(supabase, batch.id);
+      if (error || (operation !== "CREATED" && operation !== "UPDATED")) {
+        return failImport(
+          supabase,
+          batch.id,
+          "Não foi possível aplicar uma linha da importação. As alterações parciais serão desfeitas.",
+        );
+      }
+      if (operation === "CREATED") insertedRows += 1;
+      else updatedRows += 1;
     }
 
     const errors = preview.invalidRows.flatMap((row) =>
@@ -285,21 +259,31 @@ export async function confirmDataImport(
       const { error } = await supabase
         .from("data_import_errors")
         .insert(errors.slice(start, start + 500));
-      if (error) return failImport(supabase, batch.id);
+      if (error)
+        return failImport(
+          supabase,
+          batch.id,
+          "Não foi possível registrar os erros da importação. As alterações parciais serão desfeitas.",
+        );
     }
 
     const status = getCompletedImportStatus(preview.invalidRows.length);
-    const { error: completionError } = await supabase
-      .from("data_imports")
-      .update({
-        completed_at: new Date().toISOString(),
-        inserted_rows: insertedRows,
-        rejected_rows: preview.invalidRows.length,
-        status,
-        updated_rows: updatedRows,
-      })
-      .eq("id", batch.id);
-    if (completionError) return failImport(supabase, batch.id);
+    const { data: finalized, error: completionError } = await supabase.rpc(
+      "finalize_data_import",
+      {
+        p_import_id: batch.id,
+        p_inserted_rows: insertedRows,
+        p_rejected_rows: preview.invalidRows.length,
+        p_status: status,
+        p_updated_rows: updatedRows,
+      },
+    );
+    if (completionError || !finalized)
+      return failImport(
+        supabase,
+        batch.id,
+        "Não foi possível concluir a importação. As alterações parciais serão desfeitas.",
+      );
 
     return { importId: batch.id, status, success: true };
   } catch {

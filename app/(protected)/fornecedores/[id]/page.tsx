@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { formatCnpj } from "@/modules/suppliers/domain/supplier";
 import { setSupplierActiveAction } from "@/app/(protected)/fornecedores/actions";
 import { getSupplier } from "@/services/suppliers/suppliers.service";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 type MaintenanceUse = {
   id: string;
   title: string;
@@ -39,6 +40,7 @@ export default async function SupplierDetail({
                 {s.is_active ? "Inativar" : "Reativar"}
               </button>
             </form>
+            <RecordDeleteDialog entityType="supplier" id={id} name={s.name} />
           </>
         }
       />

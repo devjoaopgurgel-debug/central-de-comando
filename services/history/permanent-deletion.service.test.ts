@@ -1,0 +1,27 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ createSecretClient: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/secret", () => ({ createSecretClient: mocks.createSecretClient }));
+
+import { permanentlyDeleteRecords, purgeChangeHistory } from "@/services/history/permanent-deletion.service";
+
+describe("serviço de exclusão permanente", () => {
+  beforeEach(() => vi.clearAllMocks());
+  it("só chama a RPC privilegiada com o lote e o ator recebidos", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 2, error: null });
+    mocks.createSecretClient.mockReturnValue({ rpc });
+    await expect(permanentlyDeleteRecords({ actorUserId: "user", items: [{ entity_id: "id", entity_type: "action_plan" }] })).resolves.toEqual({ deletedCount: 2, success: true });
+    expect(rpc).toHaveBeenCalledWith("permanently_delete_soft_deleted_records", { p_actor_user_id: "user", p_items: [{ entity_id: "id", entity_type: "action_plan" }] });
+  });
+  it("não oculta ausência da chave secreta", async () => {
+    mocks.createSecretClient.mockImplementation(() => { throw new Error("SUPABASE_SECRET_KEY ausente"); });
+    await expect(permanentlyDeleteRecords({ actorUserId: "user", items: [] })).resolves.toMatchObject({ success: false, message: "SUPABASE_SECRET_KEY ausente" });
+  });
+  it("limpa apenas os eventos selecionados quando clearAll é falso", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 1, error: null });
+    mocks.createSecretClient.mockReturnValue({ rpc });
+    await purgeChangeHistory({ actorUserId: "user", eventIds: ["event"] });
+    expect(rpc).toHaveBeenCalledWith("purge_change_history_events", { p_actor_user_id: "user", p_clear_all: false, p_event_ids: ["event"] });
+  });
+});

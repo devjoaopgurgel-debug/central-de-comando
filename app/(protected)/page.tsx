@@ -48,18 +48,6 @@ export default async function HomePage({
     maintenance,
     documents,
   } = await getDashboardData(range);
-  const visitProjection = buildDashboardProjection(
-    [],
-    stores.success ? stores.stores : [],
-    [],
-    actions.success ? actions.plans : [],
-    audits.success ? audits.audits : [],
-    operationalDate(),
-    visits.success ? visits.visits : [],
-    maintenance.success ? maintenance.items : [],
-    documents.success ? documents.items : [],
-  );
-
   return (
     <PageContainer size="wide">
       <PageHeader
@@ -67,11 +55,6 @@ export default async function HomePage({
         eyebrow="Visão"
         title="Visão geral"
       />
-      {visits.success ? <VisitSummary projection={visitProjection} /> : null}
-      {maintenance.success ? (
-        <MaintenanceSummary projection={visitProjection} />
-      ) : null}
-
       {!analytics.success ? (
         <ErrorState
           description={analytics.message}
@@ -102,8 +85,8 @@ export default async function HomePage({
           );
           return (
             <>
-              <DashboardKpis projection={projection} />
               <DashboardPeriodFilter {...range} />
+              <DashboardKpis projection={projection} />
               <AttentionSection projection={projection} range={range} />
               <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)]">
                 <RankingSummary projection={projection} range={range} />
@@ -130,6 +113,14 @@ export default async function HomePage({
                 )}
               </div>
               <PeriodEvolution projection={projection} />
+              <div className="mt-8 grid gap-8 xl:grid-cols-2">
+                {visits.success ? (
+                  <VisitSummary projection={projection} />
+                ) : null}
+                {maintenance.success ? (
+                  <MaintenanceSummary projection={projection} />
+                ) : null}
+              </div>
               <QuickActions />
             </>
           );

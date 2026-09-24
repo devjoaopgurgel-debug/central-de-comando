@@ -18,6 +18,7 @@ import {
 import { getAudit } from "@/services/audits/audits.service";
 import { formatDate } from "@/utils/format";
 import { ContextDocuments } from "@/modules/documents/ui/context-documents";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 export default async function AuditPage({
   params,
   searchParams,
@@ -72,6 +73,7 @@ export default async function AuditPage({
                 </form>
               </>
             ) : null}
+            <RecordDeleteDialog entityType="audit" id={audit.id} name={audit.template_name_snapshot} reinforced />
           </>
         }
         description={`${audit.store?.code} · ${audit.store?.name} · ${formatDate(audit.audit_date)} · ${audit.responsible_name}`}

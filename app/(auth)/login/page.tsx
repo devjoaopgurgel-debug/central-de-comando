@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const configured = environmentState === "configured";
 
   if (configured && (await getAuthState()).status === "authenticated") {
-    redirect("/unidades");
+    redirect("/");
   }
 
   const reasonValue = (await searchParams).reason;
@@ -46,7 +46,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             RC
           </span>
           <div>
-            <p className="text-sm font-bold">Central de Comando</p>
+            <p className="text-sm font-bold">NEXO</p>
             <p className="text-sidebar-muted text-[10px]">Rede Rubens</p>
           </div>
         </div>
@@ -56,7 +56,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Central de gestão
           </p>
           <h1 className="mt-5 text-5xl leading-[1.08] font-semibold tracking-[-0.05em] xl:text-6xl">
-            Acesse a Central de Comando.
+            Acesse o NEXO.
           </h1>
           <p className="text-sidebar-muted mt-6 max-w-lg text-base leading-7">
             Um ambiente privado para consultar cadastros e sustentar decisões
@@ -85,7 +85,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <span className="bg-accent grid size-9 place-items-center rounded-lg text-xs font-extrabold text-white">
             RC
           </span>
-          <span className="text-sm font-bold">Central de Comando</span>
+          <span className="text-sm font-bold">NEXO | Rede Rubens</span>
         </div>
 
         <div className="w-full max-w-[410px]">

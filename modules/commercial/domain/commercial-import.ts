@@ -70,7 +70,7 @@ export const IMPORT_FIELD_META: Record<
   },
   revenue: {
     aliases: ["receita", "venda", "vendas", "faturamento", "revenue"],
-    label: "Receita",
+    label: "Venda",
     required: true,
   },
   target_revenue: {

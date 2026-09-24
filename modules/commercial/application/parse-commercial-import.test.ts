@@ -9,6 +9,7 @@ import {
   parseTransactionCount,
   previewCommercialImport,
 } from "@/modules/commercial/application/parse-commercial-import";
+import { IMPORT_FIELD_META } from "@/modules/commercial/domain/commercial-import";
 import { parseCsv } from "@/modules/commercial/application/read-import-file";
 
 const stores = [{ code: "UND-01", id: "store-1", name: "Loja Centro" }];
@@ -23,6 +24,16 @@ describe("importação comercial", () => {
       store: 0,
       transaction_count: 3,
     });
+  });
+
+  it("mantém Unidade, Data e Venda obrigatórias e os demais campos opcionais", () => {
+    expect(IMPORT_FIELD_META.store.required).toBe(true);
+    expect(IMPORT_FIELD_META.metric_date.required).toBe(true);
+    expect(IMPORT_FIELD_META.revenue.required).toBe(true);
+    expect(IMPORT_FIELD_META.revenue.label).toBe("Venda");
+    for (const field of ["target_revenue", "revenue_last_year", "average_ticket", "transaction_count", "product_sales"] as const) {
+      expect(IMPORT_FIELD_META[field].required).toBe(false);
+    }
   });
 
   it("aceita valores BRL, decimais, vazio e preserva zero", () => {

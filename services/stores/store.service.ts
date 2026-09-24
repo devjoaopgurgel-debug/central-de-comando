@@ -24,6 +24,12 @@ export type StoreDetailResult =
   | { store: Store; success: true }
   | { kind: "error" | "not_found"; message: string; success: false };
 
+export async function hasDeletedStoreCode(code: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("stores").select("id").eq("code", code).not("deleted_at", "is", null).maybeSingle();
+  return Boolean(data);
+}
+
 export async function listStores(
   filters: StoreFilters = {},
 ): Promise<StoreListResult> {
@@ -32,6 +38,7 @@ export async function listStores(
     const { data, error } = await supabase
       .from("stores")
       .select("*")
+      .is("deleted_at", null)
       .order("code", { ascending: true });
 
     if (error) {
@@ -74,6 +81,7 @@ export async function getStoreById(id: string): Promise<StoreDetailResult> {
       .from("stores")
       .select("*")
       .eq("id", id)
+      .is("deleted_at", null)
       .maybeSingle();
 
     if (error) {
@@ -110,6 +118,7 @@ export async function suggestNextStoreCode(): Promise<string> {
     const { data, error } = await supabase
       .from("stores")
       .select("code")
+      .is("deleted_at", null)
       .order("code", { ascending: true });
 
     if (error) return "";
@@ -141,13 +150,12 @@ export async function createSupabaseStoreCommandGateway(): Promise<StoreCommandG
       return { success: true, value: data };
     },
     async delete(id) {
-      const { error } = await supabase.from("stores").delete().eq("id", id);
-
-      return error
-        ? {
-            reason: error.code === "23503" ? "referenced" : "error",
-            success: false,
-          }
+      const { data, error } = await supabase.rpc("soft_delete_record", {
+        p_entity_id: id,
+        p_entity_type: "store",
+      });
+      return error || !data
+        ? { reason: "error", success: false }
         : { success: true, value: undefined };
     },
     async findById(id) {
@@ -155,6 +163,7 @@ export async function createSupabaseStoreCommandGateway(): Promise<StoreCommandG
         .from("stores")
         .select("*")
         .eq("id", id)
+        .is("deleted_at", null)
         .maybeSingle();
 
       return error

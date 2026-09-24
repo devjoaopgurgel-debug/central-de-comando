@@ -35,6 +35,7 @@ export async function getCommercialAnalytics(
       .select(
         "average_ticket, metric_date, product_sales, revenue, revenue_last_year, store_id, target_revenue, transaction_count, stores!inner(id, code, name)",
       )
+      .is("stores.deleted_at", null)
       .gte("metric_date", filters.startDate)
       .lte("metric_date", filters.endDate)
       .order("metric_date", { ascending: true });

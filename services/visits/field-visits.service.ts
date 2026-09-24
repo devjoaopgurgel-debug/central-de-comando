@@ -38,6 +38,7 @@ export async function listVisitTypes(): Promise<VisitTypeResult> {
   const { data, error } = await supabase
     .from("visit_types")
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name", { ascending: true });
   return error ? unavailable("Tipos de visita estão indisponíveis no momento.") : { records: data ?? [], success: true };
@@ -46,7 +47,13 @@ export async function listVisitTypes(): Promise<VisitTypeResult> {
 export async function createVisitType(name: string) {
   const supabase = await client();
   if (!supabase) return unavailable("Não foi possível salvar este tipo de visita.");
+  const { data: deleted } = await supabase.from("visit_types").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+  if (deleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
   const { error } = await supabase.from("visit_types").insert({ name });
+  if (error?.code === "23505") {
+    const { data: racedDeleted } = await supabase.from("visit_types").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+    if (racedDeleted) return unavailable("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
+  }
   return error ? unavailable("Não foi possível salvar este tipo de visita.") : { success: true as const };
 }
 
@@ -73,6 +80,7 @@ export async function listFieldVisits(filters: {
   let query = supabase
     .from("field_visits")
     .select("*, stores!inner(id, code, name)")
+    .is("deleted_at", null)
     .order("scheduled_start_at", { ascending: true });
   if (filters.storeId) query = query.eq("store_id", filters.storeId);
   if (filters.typeId) query = query.eq("visit_type_id", filters.typeId);
@@ -114,6 +122,7 @@ export async function getFieldVisit(id: string): Promise<VisitDetailResult> {
     .from("field_visits")
     .select("*, stores!inner(id, code, name)")
     .eq("id", id)
+    .is("deleted_at", null)
     .maybeSingle();
   if (error) return unavailable();
   if (!data) return { kind: "not_found", success: false };

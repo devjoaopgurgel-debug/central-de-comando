@@ -12,9 +12,9 @@ export default function NewImportPage() {
     <PageContainer size="wide">
       <PageHeader
         actions={<DownloadImportTemplate />}
-        description="Baixe o modelo oficial ou use sua própria planilha: o mapeamento continua flexível. Depois, confirme as colunas e revise as linhas antes de gravar os dados comerciais."
+        description="Selecione a planilha comercial que deseja importar."
         eyebrow="Comercial"
-        title="Nova importação"
+        title="Enviar planilha"
       />
       <ImportWizard />
     </PageContainer>

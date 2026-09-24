@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { toggleChecklistAction } from "@/app/(protected)/checklists/actions";
 import { getChecklistTemplate } from "@/services/audits/audits.service";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 export default async function ChecklistPage({
   params,
 }: {
@@ -33,6 +34,7 @@ export default async function ChecklistPage({
             >
               Editar
             </Link>
+            <RecordDeleteDialog entityType="checklist_template" id={t.id} name={t.name} />
           </>
         }
         description={t.description ?? "Sem descrição."}

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { setDocumentArchivedAction } from "@/app/(protected)/documentos/actions";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 import {
   createDocumentSignedUrl,
   getDocument,
@@ -34,14 +35,7 @@ export default async function DocumentDetailPage({
         eyebrow="Documentos"
         title={item.title}
         description={`${item.store.code} · ${item.store.name}`}
-        actions={
-          <Link
-            className="rounded-control border-line min-h-10 border px-4 py-2 text-sm font-bold"
-            href={`/documentos/${item.id}/editar`}
-          >
-            Editar informações
-          </Link>
-        }
+        actions={<><Link className="rounded-control border-line min-h-10 border px-4 py-2 text-sm font-bold" href={`/documentos/${item.id}/editar`}>Editar informações</Link><RecordDeleteDialog entityType="document" id={item.id} name={item.title} /></>}
       />
       <div className="border-line bg-surface mt-7 grid gap-4 border p-5 text-sm">
         <Info

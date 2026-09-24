@@ -15,7 +15,7 @@ describe("modelo oficial de importação comercial", () => {
     expect(COMMERCIAL_IMPORT_TEMPLATE_FILE_NAME).toBe(
       "modelo-importacao-comercial.xlsx",
     );
-    expect(sheets[0]?.sheet).toBe("Importação");
+    expect(sheets[0]?.sheet).toBe("Dados");
     expect(sheets[0]?.data[0]?.map((cell) => cell?.value)).toEqual(
       COMMERCIAL_IMPORT_TEMPLATE_HEADERS,
     );
@@ -27,12 +27,11 @@ describe("modelo oficial de importação comercial", () => {
 
     expect(sheets[0]?.data).toHaveLength(1);
     expect(guidance).toContain(
-      "Campo obrigatório. Informe um valor monetário não negativo.",
+      "Unidade, Data e Venda são obrigatórios. Os demais campos são opcionais.",
     );
-    expect(guidance).toContain("Use o formato DD/MM/AAAA.");
-    expect(guidance).toContain(
-      "Informe o código cadastrado, por exemplo UND-01.",
-    );
+    expect(guidance).toContain("Quantidade de clientes atendidos.");
+    expect(guidance).toContain("Valor médio gasto por cliente.");
+    expect(guidance).toContain("Venda do mesmo período do ano anterior.");
   });
 
   it("gera uma primeira aba que o leitor XLSX atual consegue abrir", async () => {
@@ -40,7 +39,7 @@ describe("modelo oficial de importação comercial", () => {
       buildCommercialImportTemplateSheets(),
     ).toBuffer();
     const sheets = await readXlsxFile(file);
-    const importSheet = sheets.find((sheet) => sheet.sheet === "Importação");
+    const importSheet = sheets.find((sheet) => sheet.sheet === "Dados");
 
     expect(importSheet?.data[0]).toEqual([
       ...COMMERCIAL_IMPORT_TEMPLATE_HEADERS,

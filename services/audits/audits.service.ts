@@ -29,6 +29,7 @@ export async function listChecklistTemplates(activeOnly = false) {
   let query = supabase
     .from("checklist_templates")
     .select("*, checklist_template_items(*)")
+    .is("deleted_at", null)
     .order("created_at", { ascending: false });
   if (activeOnly) query = query.eq("is_active", true);
   const { data, error } = await query;
@@ -51,6 +52,7 @@ export async function getChecklistTemplate(id: string) {
     .from("checklist_templates")
     .select("*, checklist_template_items(*)")
     .eq("id", id)
+    .is("deleted_at", null)
     .maybeSingle();
   if (error) return failure();
   if (!data) return { kind: "not_found" as const, success: false as const };
@@ -182,6 +184,7 @@ export async function listAudits(
     .select(
       "*, stores!inner(id, code, name), checklist_templates!inner(id, name), audit_items(*)",
     )
+    .is("deleted_at", null)
     .order("audit_date", { ascending: false });
   if (filters.storeId) query = query.eq("store_id", filters.storeId);
   if (filters.status) query = query.eq("status", filters.status as never);

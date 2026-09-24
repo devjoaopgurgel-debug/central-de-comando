@@ -41,11 +41,8 @@ export default async function VisitsPage({
           <form className="contents" method="get">
             <Input defaultValue={p.q} id="q" label="Buscar" name="q" placeholder="Unidade, tipo, responsável ou objetivo" type="search" />
             <Select defaultValue={p.unidade ?? ""} id="unidade" label="Unidade" name="unidade"><option value="">Todas</option>{stores.success ? stores.stores.map((store) => <option key={store.id} value={store.id}>{store.code} · {store.name}</option>) : null}</Select>
-            <Select defaultValue={p.tipo ?? ""} id="tipo" label="Tipo" name="tipo"><option value="">Todos</option>{types.success ? types.records.map((type) => <option key={type.id} value={type.id}>{type.name}</option>) : null}</Select>
-            <Select defaultValue={p.responsavel ?? ""} id="responsavel" label="Responsável" name="responsavel"><option value="">Todos</option>{responsibles.success ? responsibles.records.map((person) => <option key={person.id} value={person.name}>{person.name}</option>) : null}</Select>
             <Select defaultValue={p.status ?? ""} id="status" label="Status" name="status"><option value="">Todos</option>{Object.entries(VISIT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select>
-            <Input defaultValue={p.inicio} id="inicio" label="De" name="inicio" type="date" />
-            <Input defaultValue={p.fim} id="fim" label="Até" name="fim" type="date" />
+            <details className="border-line self-end border px-3 py-2 text-xs font-bold"><summary className="cursor-pointer">Mais filtros</summary><div className="mt-3 grid gap-3 sm:grid-cols-2"><Select defaultValue={p.tipo ?? ""} id="tipo" label="Tipo" name="tipo"><option value="">Todos</option>{types.success ? types.records.map((type) => <option key={type.id} value={type.id}>{type.name}</option>) : null}</Select><Select defaultValue={p.responsavel ?? ""} id="responsavel" label="Responsável" name="responsavel"><option value="">Todos</option>{responsibles.success ? responsibles.records.map((person) => <option key={person.id} value={person.name}>{person.name}</option>) : null}</Select><Input defaultValue={p.inicio} id="inicio" label="De" name="inicio" type="date" /><Input defaultValue={p.fim} id="fim" label="Até" name="fim" type="date" /></div></details>
             <button className="rounded-control bg-primary self-end min-h-10 px-4 text-sm font-bold text-white" type="submit"><Search aria-hidden="true" className="mr-2 inline size-4" />Aplicar</button>
           </form>
         </FilterBar></div>

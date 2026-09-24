@@ -13,6 +13,7 @@ import type { DataImport } from "@/modules/commercial/domain/data-import";
 import { formatDateTime } from "@/utils/format";
 
 import { ImportStatusBadge } from "@/modules/commercial/ui/import-status-badge";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 
 export function ImportHistory({ imports }: { imports: readonly DataImport[] }) {
   if (!imports.length) {
@@ -44,9 +45,9 @@ export function ImportHistory({ imports }: { imports: readonly DataImport[] }) {
                 <TableHead>Arquivo</TableHead>
                 <TableHead>Data</TableHead>
                 <TableHead>Linhas</TableHead>
-                <TableHead>Inseridas</TableHead>
+                <TableHead>Importadas</TableHead>
                 <TableHead>Atualizadas</TableHead>
-                <TableHead>Rejeitadas</TableHead>
+                <TableHead>Com problema</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Ação</TableHead>
               </tr>
@@ -68,13 +69,16 @@ export function ImportHistory({ imports }: { imports: readonly DataImport[] }) {
                     <ImportStatusBadge status={item.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Link
-                      className="text-primary hover:text-primary-hover inline-flex items-center gap-1 text-xs font-bold"
-                      href={`/importacoes/${item.id}`}
-                    >
-                      Ver detalhes{" "}
-                      <ArrowRight aria-hidden="true" className="size-3.5" />
-                    </Link>
+                    <div className="inline-flex items-center justify-end gap-2">
+                      <Link
+                        className="text-primary hover:text-primary-hover inline-flex items-center gap-1 text-xs font-bold"
+                        href={`/importacoes/${item.id}`}
+                      >
+                        Ver detalhes{" "}
+                        <ArrowRight aria-hidden="true" className="size-3.5" />
+                      </Link>
+                      <RecordDeleteDialog entityType="data_import" id={item.id} name={item.original_file_name} />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -84,11 +88,8 @@ export function ImportHistory({ imports }: { imports: readonly DataImport[] }) {
       </div>
       <div className="grid gap-3 md:hidden">
         {imports.map((item) => (
-          <Link
-            className="rounded-panel border-line bg-surface shadow-low block border p-4"
-            href={`/importacoes/${item.id}`}
-            key={item.id}
-          >
+          <article className="rounded-panel border-line bg-surface shadow-low border p-4" key={item.id}>
+            <Link className="block" href={`/importacoes/${item.id}`}>
             <div className="flex items-start justify-between gap-3">
               <p className="text-ink min-w-0 truncate text-sm font-bold">
                 {item.original_file_name}
@@ -106,13 +107,17 @@ export function ImportHistory({ imports }: { imports: readonly DataImport[] }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-ink-muted">Rejeitadas</dt>
+                <dt className="text-ink-muted">Com problema</dt>
                 <dd className="text-ink mt-0.5 font-bold" data-numeric>
                   {item.rejected_rows}
                 </dd>
               </div>
             </dl>
-          </Link>
+            </Link>
+            <div className="mt-4 flex justify-end">
+              <RecordDeleteDialog entityType="data_import" id={item.id} name={item.original_file_name} />
+            </div>
+          </article>
         ))}
       </div>
     </>

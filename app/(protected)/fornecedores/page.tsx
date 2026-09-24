@@ -21,6 +21,9 @@ export default async function SuppliersPage({
     listSupplierCategories(),
   ]);
   const items = result.success ? result.items : [];
+  const hasFilters = Boolean(
+    p.busca || p.categoria || p.uf || (p.status && p.status !== "active"),
+  );
   return (
     <PageContainer size="wide">
       <PageHeader
@@ -75,6 +78,11 @@ export default async function SuppliersPage({
         <button className="rounded-control border-line min-h-10 border font-bold md:col-span-4">
           Aplicar filtros
         </button>
+        {hasFilters ? (
+          <Link className="text-primary text-center text-xs font-bold md:col-span-4" href="/fornecedores">
+            Limpar filtros
+          </Link>
+        ) : null}
       </form>
       <div className="mt-5 grid gap-2">
         {items.length ? (

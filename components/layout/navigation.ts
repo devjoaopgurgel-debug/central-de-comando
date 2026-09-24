@@ -20,6 +20,7 @@ export type NavigationItem = {
 };
 
 export type NavigationGroup = {
+  collapsible?: boolean;
   items: readonly NavigationItem[];
   label: string;
 };
@@ -59,33 +60,15 @@ export const navigationGroups: readonly NavigationGroup[] = [
     items: [
       { href: "/acoes", icon: ListTodo, label: "Ações", status: "available" },
       {
-        href: "/checklists",
-        icon: ClipboardCheck,
-        label: "Checklists",
-        status: "available",
-      },
-      {
         href: "/auditorias",
         icon: ClipboardCheck,
         label: "Auditorias",
         status: "available",
       },
       {
-        href: "/visitas",
-        icon: CalendarDays,
-        label: "Visitas",
-        status: "available",
-      },
-      {
         href: "/agenda",
         icon: CalendarDays,
         label: "Agenda",
-        status: "available",
-      },
-      {
-        href: "/manutencoes",
-        icon: Building2,
-        label: "Manutenção",
         status: "available",
       },
     ],
@@ -97,6 +80,30 @@ export const navigationGroups: readonly NavigationGroup[] = [
         href: "/unidades",
         icon: Building2,
         label: "Unidades",
+        status: "available",
+      },
+    ],
+  },
+  {
+    collapsible: true,
+    label: "Mais e administração",
+    items: [
+      {
+        href: "/checklists",
+        icon: ClipboardCheck,
+        label: "Checklists",
+        status: "available",
+      },
+      {
+        href: "/visitas",
+        icon: CalendarDays,
+        label: "Visitas",
+        status: "available",
+      },
+      {
+        href: "/manutencoes",
+        icon: Building2,
+        label: "Manutenção",
         status: "available",
       },
       {
@@ -117,6 +124,12 @@ export const navigationGroups: readonly NavigationGroup[] = [
         label: "Cadastros gerais",
         status: "available",
       },
+      {
+        href: "/historico",
+        icon: FileText,
+        label: "Histórico",
+        status: "available",
+      },
     ],
   },
   {
@@ -133,6 +146,9 @@ export const navigationGroups: readonly NavigationGroup[] = [
 ] as const;
 
 export function getNavigationContext(pathname: string) {
+  if (pathname === "/perfil/usuarios") return { area: "Conta", title: "Gestão de usuários" };
+  if (pathname === "/perfil") return { area: "Conta", title: "Meu perfil" };
+  if (pathname === "/historico") return { area: "Mais e administração", title: "Histórico" };
   if (pathname === "/tutorial") return { area: "Ajuda", title: "Tutorial" };
   if (pathname === "/cadastros")
     return { area: "Rede", title: "Cadastros gerais" };

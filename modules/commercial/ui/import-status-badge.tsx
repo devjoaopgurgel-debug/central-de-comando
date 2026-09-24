@@ -6,7 +6,7 @@ const statusMeta: Record<
   { label: string; tone: StatusTone }
 > = {
   COMPLETED: { label: "Concluída", tone: "healthy" },
-  COMPLETED_WITH_ERRORS: { label: "Concluída com erros", tone: "attention" },
+  COMPLETED_WITH_ERRORS: { label: "Com problemas", tone: "attention" },
   FAILED: { label: "Falhou", tone: "critical" },
   PROCESSING: { label: "Processando", tone: "information" },
 };

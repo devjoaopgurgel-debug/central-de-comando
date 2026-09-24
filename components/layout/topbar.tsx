@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { getNavigationContext } from "@/components/layout/navigation";
+import type { UserRole } from "@/modules/auth/domain/user-profile";
 
 type TopbarProps = {
   menuOpen: boolean;
   onMenuClick: () => void;
+  profile: { displayName: string | null; email: string; role: UserRole } | null;
 };
 
-export function Topbar({ menuOpen, onMenuClick }: TopbarProps) {
+export function Topbar({ menuOpen, onMenuClick, profile }: TopbarProps) {
   const pathname = usePathname();
   const context = getNavigationContext(pathname);
 
@@ -44,12 +46,12 @@ export function Topbar({ menuOpen, onMenuClick }: TopbarProps) {
           <CircleHelp aria-hidden="true" className="size-4" />
           <span className="hidden sm:inline">Tutorial</span>
         </Link>
-        <div className="hidden items-center gap-2 sm:flex">
+        <Link className="hidden items-center gap-2 rounded-control px-1.5 py-1 hover:bg-surface-muted sm:flex" href="/perfil">
           <span className="text-ink bg-accent-light grid size-8 place-items-center rounded-full text-[10px] font-extrabold">
-            RR
+            {(profile?.displayName || profile?.email || "N").slice(0, 2).toUpperCase()}
           </span>
-          <span className="text-xs font-semibold">Rubens</span>
-        </div>
+          <span className="max-w-36 truncate text-xs font-semibold">{profile?.displayName || profile?.email || "Meu perfil"}</span>
+        </Link>
       </div>
     </header>
   );

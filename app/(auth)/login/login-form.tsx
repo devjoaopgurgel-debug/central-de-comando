@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { loginAction } from "@/app/(auth)/login/actions";
 import { initialLoginFormState } from "@/app/(auth)/login/login-form-state";
@@ -81,6 +82,10 @@ export function LoginForm({ configured }: { configured: boolean }) {
       ) : null}
 
       <SubmitButton disabled={!configured} />
+
+      <Link className="text-primary -mt-1 text-center text-xs font-bold hover:underline" href="/esqueci-senha">
+        Esqueci minha senha
+      </Link>
 
       <p className="text-ink-muted flex items-center justify-center gap-1.5 text-center text-[11px]">
         <LockKeyhole aria-hidden="true" className="size-3" />

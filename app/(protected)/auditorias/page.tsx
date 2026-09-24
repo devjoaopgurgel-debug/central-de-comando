@@ -73,9 +73,14 @@ export default async function AuditsPage({
                 <Input defaultValue={p.q} id="q" label="Buscar" name="q" placeholder="Checklist ou responsável" type="search" />
                 <Select defaultValue={p.unidade ?? ""} id="unidade" label="Unidade" name="unidade"><option value="">Todas</option>{stores.success ? stores.stores.map((store) => <option key={store.id} value={store.id}>{store.code} · {store.name}</option>) : null}</Select>
                 <Select defaultValue={p.status ?? ""} id="status" label="Status" name="status"><option value="">Todos</option>{Object.entries(AUDIT_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select>
-                <Select defaultValue={p.checklist ?? ""} id="checklist" label="Checklist" name="checklist"><option value="">Todos</option>{templates.success ? templates.templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>) : null}</Select>
-                <Input defaultValue={p.de} id="de" label="De" name="de" type="date" />
-                <Input defaultValue={p.ate} id="ate" label="Até" name="ate" type="date" />
+                <details className="border-line self-end border px-3 py-2 text-xs font-bold">
+                  <summary className="cursor-pointer">Mais filtros</summary>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    <Select defaultValue={p.checklist ?? ""} id="checklist" label="Checklist" name="checklist"><option value="">Todos</option>{templates.success ? templates.templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>) : null}</Select>
+                    <Input defaultValue={p.de} id="de" label="De" name="de" type="date" />
+                    <Input defaultValue={p.ate} id="ate" label="Até" name="ate" type="date" />
+                  </div>
+                </details>
                 <Button className="self-end" icon={<Search className="size-4" />} type="submit">Aplicar</Button>
               </form>
             </FilterBar>

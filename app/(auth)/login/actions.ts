@@ -47,5 +47,5 @@ export async function loginAction(
   }
 
   revalidatePath("/", "layout");
-  redirect("/unidades");
+  redirect("/");
 }

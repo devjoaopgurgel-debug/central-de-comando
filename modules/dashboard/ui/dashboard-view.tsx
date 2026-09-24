@@ -91,32 +91,22 @@ export function DashboardKpis({
 }) {
   const { summary } = projection;
   const cards = [
-    { label: "Receita", value: showMoney(summary.revenue) },
+    { label: "Venda", value: showMoney(summary.revenue) },
     {
       label: "Meta",
-      note: coverage(summary.total, summary.coverage.meta, "Meta"),
+      note: `${showPercent(summary.achievement)} da meta · ${coverage(summary.total, summary.coverage.meta, "Meta")}`,
       value: showMoney(summary.meta),
     },
-    { label: "Atingimento", value: showPercent(summary.achievement) },
     {
       label: "Crescimento vs LY",
-      note: coverage(summary.total, summary.coverage.ly, "LY"),
+      note: "Comparação com o mesmo período do ano anterior.",
       value: showPercent(summary.growth),
     },
-    { label: "Ticket médio", value: showMoney(summary.ticket) },
+    { label: "Ticket Médio (TM)", value: showMoney(summary.ticket) },
     {
-      label: "TC",
+      label: "Clientes atendidos (TC)",
       note: coverage(summary.total, summary.coverage.tc, "TC"),
       value: showNumber(summary.transactionCount),
-    },
-    {
-      label: "Venda de produtos",
-      note: coverage(
-        summary.total,
-        summary.coverage.productSales,
-        "Venda de Produtos",
-      ),
-      value: showMoney(summary.productSales),
     },
     {
       label: "Unidades ativas",
@@ -155,7 +145,7 @@ function AttentionCopy({
 }) {
   if (fact.kind === "failed_import")
     return {
-      description: `A importação de ${fact.import.original_file_name} falhou e requer conferência.`,
+      description: `${fact.import.original_file_name} · confira antes de continuar.`,
       href: `/importacoes/${fact.import.id}`,
       title: "Falha na importação",
     };
@@ -167,48 +157,48 @@ function AttentionCopy({
     };
   if (fact.kind === "expired_document")
     return {
-      description: `${fact.document.store.code} · ${fact.document.store.name} — ${fact.document.title}. Validade: ${formatDate(fact.document.expires_on!)}.`,
+      description: `${fact.document.store.code} · ${fact.document.store.name} · ${fact.document.title} · vencido em ${formatDate(fact.document.expires_on!)}.`,
       href: `/documentos/${fact.document.id}`,
       title: "Documento vencido",
     };
   if (fact.kind === "missing_data")
     return {
-      description: `${fact.store.code} — ${fact.store.name} não possui dados comerciais no período.`,
+      description: `${fact.store.code} · ${fact.store.name} · sem dados comerciais no período.`,
       href: dashboardIndicatorsHref(fact.store.id, range),
       title: "Unidade sem dados",
     };
   if (fact.kind === "overdue_action")
     return {
-      description: `${fact.plan.store.code} · ${fact.plan.store.name} — ${fact.plan.title}. Responsável: ${fact.plan.responsible_name}. Prazo: ${formatDate(fact.plan.due_date)}. ${fact.plan.priority === "URGENT" ? "Urgente." : ""}`,
+      description: `${fact.plan.store.code} · ${fact.plan.store.name} · ${fact.plan.title} · prazo ${formatDate(fact.plan.due_date)}${fact.plan.priority === "URGENT" ? " · urgente" : ""}.`,
       href: `/acoes/${fact.plan.id}`,
       title: "Ação atrasada",
     };
   if (fact.kind === "audit_non_compliance")
     return {
-      description: `${fact.audit.store?.code ?? "Unidade"} · ${fact.audit.template_name_snapshot}: ${fact.audit.items.filter((item) => item.result === "NON_COMPLIANT").length} não conformidade(s) registrada(s).`,
+      description: `${fact.audit.store?.code ?? "Unidade"} · ${fact.audit.template_name_snapshot} · ${fact.audit.items.filter((item) => item.result === "NON_COMPLIANT").length} não conformidade(s).`,
       href: `/auditorias/${fact.audit.id}`,
       title: "Não conformidade em auditoria",
     };
   if (fact.kind === "overdue_visit")
     return {
-      description: `${fact.visit.store.code} · ${fact.visit.store.name} — ${fact.visit.visit_type_name_snapshot}. Prevista para ${formatDateTime(fact.visit.scheduled_start_at)}.`,
+      description: `${fact.visit.store.code} · ${fact.visit.store.name} · ${fact.visit.visit_type_name_snapshot} · ${formatDateTime(fact.visit.scheduled_start_at)}.`,
       href: `/visitas/${fact.visit.id}`,
       title: "Visita atrasada",
     };
   if (fact.kind === "overdue_maintenance")
     return {
-      description: `${fact.maintenance.store.code} · ${fact.maintenance.store.name} — ${fact.maintenance.title}. Prazo: ${fact.maintenance.due_date ? formatDate(fact.maintenance.due_date) : "não definido"}.`,
+      description: `${fact.maintenance.store.code} · ${fact.maintenance.store.name} · ${fact.maintenance.title} · prazo ${fact.maintenance.due_date ? formatDate(fact.maintenance.due_date) : "não definido"}.`,
       href: `/manutencoes/${fact.maintenance.id}`,
       title: "Manutenção atrasada",
     };
   if (fact.kind === "below_target")
     return {
-      description: `${fact.row.store.code} — Receita comparável ${showMoney(fact.row.comparableRevenueMeta)} de Meta ${showMoney(fact.row.meta)} (${showPercent(fact.row.achievement)}).`,
+      description: `${fact.row.store.code} · ${fact.row.store.name} · ${showPercent(fact.row.achievement)} da meta.`,
       href: dashboardIndicatorsHref(fact.row.store.id, range),
       title: "Resultado abaixo da meta",
     };
   return {
-    description: `${fact.row.store.code} — Receita comparável ${showMoney(fact.row.comparableRevenueLy)} vs LY ${showMoney(fact.row.ly)} (${showPercent(fact.row.growth)}).`,
+    description: `${fact.row.store.code} · ${fact.row.store.name} · ${showPercent(fact.row.growth)} vs LY.`,
     href: dashboardIndicatorsHref(fact.row.store.id, range),
     title: "Queda versus LY",
   };
@@ -221,6 +211,9 @@ export function AttentionSection({
   projection: DashboardProjection;
   range: DateRange;
 }) {
+  const visibleAttention = projection.attention.slice(0, 8);
+  const hiddenAttentionCount = projection.attention.length - visibleAttention.length;
+
   return (
     <section aria-labelledby="attention-title" className="mt-8">
       <div className="mb-3">
@@ -228,7 +221,7 @@ export function AttentionSection({
           O que precisa da sua atenção
         </h2>
         <p className="text-ink-muted mt-1 text-sm">
-          Fatos objetivos ordenados por prioridade operacional.
+          Prioridades encontradas nos dados e na operação.
         </p>
         <Link
           className="text-primary mt-2 inline-block text-xs font-bold"
@@ -249,7 +242,7 @@ export function AttentionSection({
       <Card>
         {projection.attention.length ? (
           <ul className="divide-line divide-y">
-            {projection.attention.map((fact, index) => {
+            {visibleAttention.map((fact, index) => {
               const item = AttentionCopy({ fact, range });
               return (
                 <li key={`${fact.kind}-${index}`}>
@@ -281,6 +274,12 @@ export function AttentionSection({
                 </li>
               );
             })}
+            {hiddenAttentionCount > 0 ? (
+              <li className="text-ink-muted p-4 text-xs sm:p-5">
+                Mais {hiddenAttentionCount} prioridade(s) registrada(s). Use os
+                atalhos acima para acompanhar cada área.
+              </li>
+            ) : null}
           </ul>
         ) : (
           <div className="flex items-center gap-3 p-5">

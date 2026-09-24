@@ -29,7 +29,7 @@ export default async function ImportsPage() {
             </Link>
           </>
         }
-        description="Importe e acompanhe os dados comerciais da rede."
+        description="Atualize os dados comerciais da rede usando uma planilha."
         eyebrow="Comercial"
         title="Importações"
       />

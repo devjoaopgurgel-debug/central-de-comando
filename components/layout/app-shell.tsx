@@ -4,8 +4,12 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
+import { DeletionFeedback } from "@/components/layout/deletion-feedback";
+import type { UserRole } from "@/modules/auth/domain/user-profile";
 
-export function AppShell({ children }: { children: ReactNode }) {
+type ShellProfile = { displayName: string | null; email: string; role: UserRole } | null;
+
+export function AppShell({ children, profile }: { children: ReactNode; profile: ShellProfile }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -27,11 +31,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="bg-canvas min-h-screen">
-      <Sidebar onClose={() => setSidebarOpen(false)} open={sidebarOpen} />
+      <Sidebar onClose={() => setSidebarOpen(false)} open={sidebarOpen} profile={profile} />
+      <DeletionFeedback />
       <div className="min-w-0 lg:pl-[260px]">
         <Topbar
           menuOpen={sidebarOpen}
           onMenuClick={() => setSidebarOpen(true)}
+          profile={profile}
         />
         {children}
       </div>

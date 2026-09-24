@@ -70,8 +70,13 @@ export default async function ActionsPage({
                 <Input defaultValue={p.q} id="q" label="Buscar" name="q" placeholder="Ação, problema ou responsável" type="search" />
                 <Select defaultValue={p.unidade ?? ""} id="unidade" label="Unidade" name="unidade"><option value="">Todas</option>{stores.success ? stores.stores.map((store) => <option key={store.id} value={store.id}>{store.code} · {store.name}</option>) : null}</Select>
                 <Select defaultValue={p.status ?? ""} id="status" label="Status" name="status"><option value="">Todos</option>{Object.entries(ACTION_STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</Select>
-                <Select defaultValue={p.prioridade ?? ""} id="prioridade" label="Prioridade" name="prioridade"><option value="">Todas</option>{Object.entries(ACTION_PRIORITY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</Select>
-                <Select defaultValue={p.prazo ?? ""} id="prazo" label="Prazo" name="prazo"><option value="">Todos</option><option value="current">Em dia</option><option value="overdue">Atrasadas</option></Select>
+                <details className="border-line self-end border px-3 py-2 text-xs font-bold">
+                  <summary className="cursor-pointer">Mais filtros</summary>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <Select defaultValue={p.prioridade ?? ""} id="prioridade" label="Prioridade" name="prioridade"><option value="">Todas</option>{Object.entries(ACTION_PRIORITY_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</Select>
+                    <Select defaultValue={p.prazo ?? ""} id="prazo" label="Prazo" name="prazo"><option value="">Todos</option><option value="current">Em dia</option><option value="overdue">Atrasadas</option></Select>
+                  </div>
+                </details>
                 <Button className="self-end" icon={<Search className="size-4" />} type="submit">Aplicar</Button>
               </form>
             </FilterBar>

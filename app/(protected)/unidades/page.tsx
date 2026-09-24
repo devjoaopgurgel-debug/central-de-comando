@@ -83,7 +83,7 @@ export default async function UnitsPage({ searchParams }: UnitsPageProps) {
       {notice === "deleted" ? (
         <div className="mt-6">
           <Alert title="Unidade excluída" tone="healthy">
-            A unidade foi excluída permanentemente.
+            Item excluído. Você pode restaurá-lo em Histórico.
           </Alert>
         </div>
       ) : null}

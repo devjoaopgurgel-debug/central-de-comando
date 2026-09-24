@@ -69,6 +69,36 @@ export function ActionForm({
             label="Título da ação *"
             name="title"
           />
+          <Select
+            defaultValue={plan?.priority ?? "MEDIUM"}
+            error={error("priority")}
+            id="priority"
+            label="Prioridade *"
+            name="priority"
+          >
+            {ACTION_PRIORITIES.map((item) => (
+              <option key={item} value={item}>
+              {ACTION_PRIORITY_LABELS[item]}
+            </option>
+          ))}
+          </Select>
+          <Input
+            defaultValue={plan?.responsible_name}
+            error={error("responsible_name")}
+            id="responsible_name"
+            hint={responsibleNames.length ? "Nomes ativos estão disponíveis como sugestão." : "Cadastre responsáveis recorrentes em Cadastros Gerais."}
+            label="Responsável *"
+            list="action-responsibles"
+            name="responsible_name"
+          />
+          <Input
+            defaultValue={plan?.due_date}
+            error={error("due_date")}
+            id="due_date"
+            label="Prazo *"
+            name="due_date"
+            type="date"
+          />
           <div className="sm:col-span-2">
             <Textarea
               defaultValue={plan?.problem}
@@ -97,36 +127,6 @@ export function ActionForm({
             label="Categoria"
             list="action-categories"
             name="category"
-          />
-          <Input
-            defaultValue={plan?.responsible_name}
-            error={error("responsible_name")}
-            id="responsible_name"
-            hint={responsibleNames.length ? "Nomes ativos estão disponíveis como sugestão." : "Cadastre responsáveis recorrentes em Cadastros Gerais."}
-            label="Responsável *"
-            list="action-responsibles"
-            name="responsible_name"
-          />
-          <Select
-            defaultValue={plan?.priority ?? "MEDIUM"}
-            error={error("priority")}
-            id="priority"
-            label="Prioridade *"
-            name="priority"
-          >
-            {ACTION_PRIORITIES.map((item) => (
-              <option key={item} value={item}>
-                {ACTION_PRIORITY_LABELS[item]}
-              </option>
-            ))}
-          </Select>
-          <Input
-            defaultValue={plan?.due_date}
-            error={error("due_date")}
-            id="due_date"
-            label="Prazo *"
-            name="due_date"
-            type="date"
           />
           <Input
             defaultValue={plan?.cost ?? ""}

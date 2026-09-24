@@ -43,6 +43,7 @@ export async function listMaintenanceTypes() {
   const { data, error } = await supabase
     .from("maintenance_types")
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name");
   return error
@@ -52,7 +53,13 @@ export async function listMaintenanceTypes() {
 export async function createMaintenanceType(name: string) {
   const supabase = await client();
   if (!supabase) return fail();
+  const { data: deleted } = await supabase.from("maintenance_types").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+  if (deleted) return fail("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
   const { error } = await supabase.from("maintenance_types").insert({ name });
+  if (error?.code === "23505") {
+    const { data: racedDeleted } = await supabase.from("maintenance_types").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+    if (racedDeleted) return fail("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
+  }
   return error
     ? fail("Não foi possível salvar este tipo.")
     : { success: true as const };
@@ -86,6 +93,7 @@ export async function listMaintenance(
   let query = supabase
     .from("maintenance_requests")
     .select("*, stores!inner(id, code, name), maintenance_updates(*)")
+    .is("deleted_at", null)
     .order("opened_at", { ascending: false });
   if (filters.storeId) query = query.eq("store_id", filters.storeId);
   if (filters.typeId) query = query.eq("maintenance_type_id", filters.typeId);
@@ -130,6 +138,7 @@ export async function getMaintenance(id: string) {
     .from("maintenance_requests")
     .select("*, stores!inner(id, code, name), maintenance_updates(*)")
     .eq("id", id)
+    .is("deleted_at", null)
     .maybeSingle();
   if (error) return fail();
   if (!data) return { kind: "not_found" as const, success: false as const };

@@ -15,7 +15,7 @@ import {
 import { storeFormSchema } from "@/schemas/store.schema";
 import { cityValidationError } from "@/lib/store-location-validation";
 import { validateMunicipalityInState } from "@/services/locations/brazil-locations.service";
-import { createSupabaseStoreCommandGateway } from "@/services/stores/store.service";
+import { createSupabaseStoreCommandGateway, hasDeletedStoreCode } from "@/services/stores/store.service";
 
 function readStoreFormData(formData: FormData) {
   return {
@@ -58,6 +58,10 @@ export async function createStoreAction(
   const invalidLocation = await locationErrors(parsed.data);
   if (invalidLocation) return { fieldErrors: invalidLocation };
 
+  if (await hasDeletedStoreCode(parsed.data.code)) {
+    return { fieldErrors: { code: ["Já existe uma unidade excluída com este código. Restaure-a em Histórico → Excluídos."] } };
+  }
+
   let result;
 
   try {
@@ -70,6 +74,9 @@ export async function createStoreAction(
   if (!result.success) {
     if (result.reason === "unauthenticated") redirect("/login?reason=session");
     if (result.reason === "duplicate") {
+      if (await hasDeletedStoreCode(parsed.data.code)) {
+        return { fieldErrors: { code: ["Já existe uma unidade excluída com este código. Restaure-a em Histórico → Excluídos."] } };
+      }
       return {
         fieldErrors: { code: ["Já existe uma unidade com este código."] },
       };

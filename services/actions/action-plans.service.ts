@@ -47,6 +47,7 @@ export async function listActionPlans(filters: {
   let query = supabase
     .from("action_plans")
     .select("*, stores!inner(id, code, name), action_plan_tasks(*)")
+    .is("deleted_at", null)
     .order("due_date");
   if (filters.storeId) query = query.eq("store_id", filters.storeId);
   if (filters.status) query = query.eq("status", filters.status as never);
@@ -87,6 +88,7 @@ export async function getActionPlan(
     .from("action_plans")
     .select("*, stores!inner(id, code, name), action_plan_tasks(*)")
     .eq("id", id)
+    .is("deleted_at", null)
     .maybeSingle();
   if (error) return message();
   if (!data) return { kind: "not_found", success: false };

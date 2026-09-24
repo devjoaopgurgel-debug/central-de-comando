@@ -19,6 +19,7 @@ export async function listSupplierCategories() {
   const { data, error } = await s
     .from("supplier_categories")
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name");
   return error
@@ -28,7 +29,13 @@ export async function listSupplierCategories() {
 export async function createSupplierCategory(name: string) {
   const s = await client();
   if (!s) return fail();
+  const { data: deleted } = await s.from("supplier_categories").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+  if (deleted) return fail("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
   const { error } = await s.from("supplier_categories").insert({ name });
+  if (error?.code === "23505") {
+    const { data: racedDeleted } = await s.from("supplier_categories").select("id").eq("name", name).not("deleted_at", "is", null).maybeSingle();
+    if (racedDeleted) return fail("Já existe um item excluído com este nome. Restaure-o em Histórico → Excluídos.");
+  }
   return error
     ? fail("Não foi possível salvar a categoria.")
     : { success: true as const };
@@ -60,6 +67,7 @@ export async function listSuppliers(
   let q = s
     .from("suppliers")
     .select("*")
+    .is("deleted_at", null)
     .order("is_active", { ascending: false })
     .order("name");
   if (filters.categoryId) q = q.eq("supplier_category_id", filters.categoryId);
@@ -82,7 +90,7 @@ export async function getSupplier(id: string) {
   const s = await client();
   if (!s) return fail();
   const [{ data, error }, { data: maintenance }] = await Promise.all([
-    s.from("suppliers").select("*").eq("id", id).maybeSingle(),
+    s.from("suppliers").select("*").eq("id", id).is("deleted_at", null).maybeSingle(),
     s
       .from("maintenance_requests")
       .select("id,title,status,opened_at,store_id,stores!inner(code,name)")

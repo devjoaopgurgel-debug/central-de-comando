@@ -21,6 +21,7 @@ import { VisitNotesForm } from "@/modules/visits/ui/visit-notes-form";
 import { getFieldVisit } from "@/services/visits/field-visits.service";
 import { formatDateTime } from "@/utils/format";
 import { ContextDocuments } from "@/modules/documents/ui/context-documents";
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
 
 export default async function VisitDetailPage({
   params,
@@ -105,6 +106,7 @@ export default async function VisitDetailPage({
                 </button>
               </form>
             ) : null}
+            <RecordDeleteDialog entityType="field_visit" id={visit.id} name={visit.objective} />
           </>
         }
         description={`${visit.store.code} · ${visit.store.name} · ${visit.responsible_name}`}

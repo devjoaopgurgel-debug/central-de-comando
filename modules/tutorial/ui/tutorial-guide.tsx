@@ -96,13 +96,17 @@ const topics: Topic[] = [
     href: "/",
     id: "starting",
     label: "Começando",
-    title: "Como se orientar na Central de Comando",
+    title: "Como se orientar no NEXO",
     intro:
-      "Use a barra lateral para escolher uma área. O título no topo mostra onde você está; o botão Tutorial permanece disponível em qualquer página.",
+      "Siga este fluxo para transformar dados e problemas da rede em acompanhamento até o resultado.",
     steps: [
-      "Comece em Início para ver o panorama da rede.",
-      "Use Unidades para cadastrar e localizar os pontos de operação.",
-      "Cadastros Gerais concentra nomes que serão reutilizados em ações, checklists e auditorias.",
+      "Importe a planilha comercial aprovada em Importações.",
+      "Abra Início para ver a rede, os indicadores e o que exige atenção.",
+      "Abra a unidade indicada para entender o contexto completo.",
+      "Crie uma ação com responsável e prazo para o que precisa ser resolvido.",
+      "Acompanhe o andamento e registre o resultado no detalhe da ação.",
+      "Use auditoria, visita ou manutenção quando forem necessários para o caso.",
+      "Anexe documentos ou evidências ao registro operacional correspondente.",
     ],
   },
   {
@@ -139,7 +143,9 @@ const topics: Topic[] = [
     intro:
       "Cada importação mantém arquivo, período, resultados e eventuais linhas rejeitadas para que o dado de origem seja conferido.",
     steps: [
-      "Abra Nova importação e escolha a planilha no modelo esperado.",
+      "Baixe o modelo, preencha Unidade, Data e Venda e envie a planilha.",
+      "Meta, LY, TM, TC e Venda de Produtos são opcionais.",
+      "TC é a quantidade de clientes atendidos; TM é o valor médio gasto por cliente; LY é a venda do mesmo período do ano anterior.",
       "Revise a situação da importação após o processamento.",
       "Abra o detalhe quando houver rejeições para identificar as linhas que precisam de correção.",
     ],
@@ -242,7 +248,7 @@ const whenToUse: Record<string, string> = {
   registries:
     "antes de criar muitos registros com as mesmas categorias ou responsáveis.",
   starting:
-    "na primeira vez que acessar a Central de Comando ou ao orientar outra pessoa na navegação.",
+    "na primeira vez que acessar o NEXO ou ao orientar outra pessoa na navegação.",
   stores:
     "quando uma unidade for aberta, atualizada, inativada ou precisar ser encontrada no cadastro.",
   visits:
@@ -257,9 +263,18 @@ const whenToUse: Record<string, string> = {
     "no planejamento diário ou semanal, para saber quais unidades precisam de visita e abrir o trabalho de cada dia.",
 };
 
+const topicOrder = [
+  "starting", "imports", "overview", "stores", "actions", "audits", "agenda",
+  "visits", "maintenance", "documents", "suppliers", "checklists", "registries",
+  "indicators", "ranking",
+];
+
 export function TutorialGuide() {
   const [activeId, setActiveId] = useState("starting");
   const active = topics.find((topic) => topic.id === activeId) ?? topics[0];
+  const orderedTopics = [...topics].sort(
+    (left, right) => topicOrder.indexOf(left.id) - topicOrder.indexOf(right.id),
+  );
   if (!active) return null;
 
   return (
@@ -269,7 +284,7 @@ export function TutorialGuide() {
         className="overflow-x-auto lg:overflow-visible"
       >
         <div className="flex min-w-max gap-1 lg:grid lg:min-w-0">
-          {topics.map((topic) => (
+          {orderedTopics.map((topic) => (
             <button
               aria-current={active.id === topic.id ? "step" : undefined}
               className={`rounded-control min-h-10 px-3 text-left text-sm font-bold transition-colors ${active.id === topic.id ? "bg-accent-soft text-primary" : "text-ink-muted hover:bg-surface-muted hover:text-ink"}`}
