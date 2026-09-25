@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { RecordDeleteDialog } from "@/modules/history/ui/record-delete-dialog";
+import type { HistoryEntityType } from "@/modules/history/domain/history";
 import type { Responsible } from "@/services/registries/general-registries.service";
 
 type Category = { id: string; is_active: boolean; name: string };
@@ -12,7 +14,22 @@ type Tab =
   | "visit"
   | "maintenance"
   | "document"
-  | "supplier";
+  | "supplier"
+  | "unit"
+  | "property";
+type CategoryTab = Exclude<Tab, "responsible">;
+
+const HISTORY_ENTITY_BY_TAB: Record<Tab, HistoryEntityType> = {
+  action: "action_category",
+  checklist: "checklist_category",
+  document: "document_category",
+  maintenance: "maintenance_type",
+  responsible: "responsible",
+  property: "store_property_type",
+  supplier: "supplier_category",
+  unit: "store_unit_type",
+  visit: "visit_type",
+};
 
 export function GeneralRegistries({
   actionCategories,
@@ -28,41 +45,25 @@ export function GeneralRegistries({
   maintenanceTypes,
   documentCategories,
   supplierCategories,
+  storeUnitTypes,
+  storePropertyTypes,
 }: {
   actionCategories: Category[];
   checklistCategories: Category[];
   createCategory: (
-    type:
-      | "action"
-      | "checklist"
-      | "visit"
-      | "maintenance"
-      | "document"
-      | "supplier",
+    type: CategoryTab,
     formData: FormData,
   ) => void | Promise<void>;
   createResponsible: (formData: FormData) => void | Promise<void>;
   responsibles: Responsible[];
   setCategoryStatus: (
-    type:
-      | "action"
-      | "checklist"
-      | "visit"
-      | "maintenance"
-      | "document"
-      | "supplier",
+    type: CategoryTab,
     id: string,
     isActive: boolean,
   ) => void | Promise<void>;
   setResponsibleStatus: (id: string, isActive: boolean) => void | Promise<void>;
   updateCategory: (
-    type:
-      | "action"
-      | "checklist"
-      | "visit"
-      | "maintenance"
-      | "document"
-      | "supplier",
+    type: CategoryTab,
     id: string,
     formData: FormData,
   ) => void | Promise<void>;
@@ -71,6 +72,8 @@ export function GeneralRegistries({
   maintenanceTypes: Category[];
   documentCategories: Category[];
   supplierCategories: Category[];
+  storePropertyTypes: Category[];
+  storeUnitTypes: Category[];
 }) {
   const [tab, setTab] = useState<Tab>("action");
   const tabs: { id: Tab; label: string }[] = [
@@ -80,6 +83,8 @@ export function GeneralRegistries({
     { id: "maintenance", label: "Tipos de Manutenção" },
     { id: "document", label: "Categorias de Documento" },
     { id: "supplier", label: "Categorias de Fornecedor" },
+    { id: "unit", label: "Tipos de Unidade" },
+    { id: "property", label: "Tipos de Propriedade" },
     { id: "responsible", label: "Responsáveis" },
   ];
   const categories =
@@ -93,7 +98,11 @@ export function GeneralRegistries({
             ? maintenanceTypes
             : tab === "document"
               ? documentCategories
-              : supplierCategories;
+              : tab === "supplier"
+                ? supplierCategories
+                : tab === "unit"
+                  ? storeUnitTypes
+                  : storePropertyTypes;
   const registryNoun =
     tab === "visit"
       ? "tipo de visita"
@@ -103,7 +112,11 @@ export function GeneralRegistries({
           ? "categoria de documento"
           : tab === "supplier"
             ? "categoria de fornecedor"
-            : "categoria";
+            : tab === "unit"
+              ? "tipo de unidade"
+              : tab === "property"
+                ? "tipo de propriedade"
+                : "categoria";
 
   return (
     <section className="mt-7">
@@ -167,7 +180,7 @@ export function GeneralRegistries({
           />
           {responsibles.map((item) => (
             <div
-              className="border-line bg-surface grid gap-3 border p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto_auto_auto]"
+              className="border-line bg-surface grid gap-3 border p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto_auto_auto_auto]"
               key={item.id}
             >
               <form
@@ -225,6 +238,11 @@ export function GeneralRegistries({
                   {item.is_active ? "Inativar" : "Ativar"}
                 </button>
               </form>
+              <RecordDeleteDialog
+                entityType={HISTORY_ENTITY_BY_TAB.responsible}
+                id={item.id}
+                name={item.name}
+              />
             </div>
           ))}
         </div>
@@ -237,7 +255,7 @@ export function GeneralRegistries({
             <input
               className="rounded-control border-line min-h-10 flex-1 border px-3 text-sm"
               name="name"
-              placeholder={`Nome ${registryNoun === "categoria" ? "da categoria" : "do tipo de visita"}`}
+              placeholder={`Nome ${registryNoun === "categoria" || registryNoun.startsWith("categoria") ? "da categoria" : `do ${registryNoun}`}`}
               required
             />
             <button
@@ -254,6 +272,10 @@ export function GeneralRegistries({
                 ? "Cadastre tipos ativos para usar no agendamento de visitas."
                 : tab === "maintenance"
                   ? "Cadastre tipos ativos para registrar ocorrências de manutenção."
+                  : tab === "unit"
+                    ? "Cadastre os formatos de operação disponíveis no formulário de unidade."
+                    : tab === "property"
+                      ? "Cadastre as relações de propriedade disponíveis no formulário de unidade."
                   : "Cadastre categorias para manter os preenchimentos consistentes."
             }
           />
@@ -299,6 +321,11 @@ export function GeneralRegistries({
                   {item.is_active ? "Inativar" : "Ativar"}
                 </button>
               </form>
+              <RecordDeleteDialog
+                entityType={HISTORY_ENTITY_BY_TAB[tab]}
+                id={item.id}
+                name={item.name}
+              />
             </div>
           ))}
         </div>

@@ -20,6 +20,7 @@ export function HistoryList({ items, mode }: { items: ChangeHistoryRecord[]; mod
   const [passwordStep, setPasswordStep] = useState(false);
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string>();
+  const [successMessage, setSuccessMessage] = useState<string>();
   const [pending, setPending] = useState(false);
   const router = useRouter();
   const selectedItems = useMemo(() => items.filter((item) => selected.includes(item.id)), [items, selected]);
@@ -38,17 +39,26 @@ export function HistoryList({ items, mode }: { items: ChangeHistoryRecord[]; mod
   }
   async function confirm() {
     if (!confirmation) return;
-    setPending(true); setMessage(undefined);
-    const result = confirmation === "purge"
-      ? await purgeChangeHistoryAction(selectedItems.map((item) => item.id), clearAll, password)
-      : selectedItems.length === 1 && selectedItems[0]?.entity_type === "document"
-        ? await permanentlyDeleteDocumentAction(selectedItems[0].entity_id, password)
-        : await permanentlyDeleteRecordsAction(selectedItems.map((item) => ({ entity_id: item.entity_id, entity_type: item.entity_type })), password);
-    setPending(false);
-    if (!result.success) { setMessage(result.message); return; }
-    close(); setSelected([]); router.refresh();
+    setPending(true); setMessage(undefined); setSuccessMessage(undefined);
+    try {
+      const result = confirmation === "purge"
+        ? await purgeChangeHistoryAction(selectedItems.map((item) => item.id), clearAll, password)
+        : selectedItems.length === 1 && selectedItems[0]?.entity_type === "document"
+          ? await permanentlyDeleteDocumentAction(selectedItems[0].entity_id, password)
+          : await permanentlyDeleteRecordsAction(selectedItems.map((item) => ({ entity_id: item.entity_id, entity_type: item.entity_type })), password);
+      if (!result.success) { setMessage(result.message); return; }
+      const completedOperation = confirmation;
+      close(); setSelected([]);
+      setSuccessMessage(completedOperation === "purge" ? "Histórico de atividades limpo com sucesso." : "Item excluído permanentemente com sucesso.");
+      router.refresh();
+    } catch {
+      setMessage("Não foi possível concluir esta operação. Tente novamente.");
+    } finally {
+      setPending(false);
+    }
   }
   return <>
+    {successMessage ? <p className="border-healthy/30 bg-healthy-soft text-healthy-ink mb-4 border px-3 py-2 text-sm" role="status">{successMessage}</p> : null}
     <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
       <label className="text-ink flex min-h-10 items-center gap-2 font-semibold"><input checked={selected.length === items.length} onChange={() => setSelected(selected.length === items.length ? [] : items.map((item) => item.id))} type="checkbox" /> Selecionar todos</label>
       {selected.length ? <div className="border-line bg-surface flex flex-wrap items-center gap-2 border px-3 py-2"><span className="text-ink text-xs font-bold">{selected.length} {selected.length === 1 ? "item selecionado" : "itens selecionados"}</span>{deleted ? <><Button disabled={pending} onClick={() => void restoreSelected()} size="compact" variant="secondary">Restaurar selecionados</Button><Button disabled={pending || selectedDocumentCount > 0} onClick={() => setConfirmation("delete")} size="compact" title={selectedDocumentCount ? "Documentos devem ser excluídos individualmente." : undefined} variant="danger">Excluir permanentemente</Button>{selectedDocumentCount ? <span className="text-ink-muted text-xs">{selectedDocumentCount} {selectedDocumentCount === 1 ? "documento precisa" : "documentos precisam"} ser excluído individualmente para limpar o arquivo com segurança.</span> : null}</> : <Button disabled={pending} onClick={() => setConfirmation("purge")} size="compact" variant="danger">Limpar selecionados</Button>}</div> : null}

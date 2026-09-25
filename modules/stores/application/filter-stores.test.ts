@@ -12,6 +12,7 @@ const baseStore: Store = {
   city: "Cidade Alfa",
   code: "UND-41",
   created_at: "2026-09-12T12:00:00Z",
+  deleted_at: null,
   employees_count: 10,
   id: "10000000-0000-4000-8000-000000000001",
   is_active: true,

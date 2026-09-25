@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getApplicationUrl } from "@/config/application-url";
 import { createClient } from "@/lib/supabase/server";
 import { createSecretClient } from "@/lib/supabase/secret";
 import type { UserProfile, UserRole } from "@/modules/auth/domain/user-profile";
@@ -49,32 +50,47 @@ export async function requireAdmin(): Promise<
 > {
   const profile = await getCurrentUserProfile();
   if (!profile) {
-    return { message: "Seu perfil não está disponível. Entre novamente para continuar.", success: false };
+    return {
+      message:
+        "Seu perfil não está disponível. Entre novamente para continuar.",
+      success: false,
+    };
   }
   if (profile.role !== "ADMIN") {
-    return { message: "Você não possui permissão para gerenciar usuários.", success: false };
+    return {
+      message: "Você não possui permissão para gerenciar usuários.",
+      success: false,
+    };
   }
   return { email: profile.email, success: true, userId: profile.userId };
 }
 
 export async function listManagedUsers(): Promise<
-  | { success: true; users: ManagedUser[] }
-  | { message: string; success: false }
+  { success: true; users: ManagedUser[] } | { message: string; success: false }
 > {
   const authorization = await requireAdmin();
   if (!authorization.success) return authorization;
 
   try {
     const secret = createSecretClient();
-    const [{ data: authData, error: authError }, { data: profiles, error: profileError }] =
-      await Promise.all([
-        secret.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-        secret.from("user_profiles").select("user_id, display_name, password_initialized_at, role"),
-      ]);
+    const [
+      { data: authData, error: authError },
+      { data: profiles, error: profileError },
+    ] = await Promise.all([
+      secret.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+      secret
+        .from("user_profiles")
+        .select("user_id, display_name, password_initialized_at, role"),
+    ]);
     if (authError || profileError) {
-      return { message: "Não foi possível carregar os usuários agora.", success: false };
+      return {
+        message: "Não foi possível carregar os usuários agora.",
+        success: false,
+      };
     }
-    const profilesById = new Map((profiles ?? []).map((profile) => [profile.user_id, profile]));
+    const profilesById = new Map(
+      (profiles ?? []).map((profile) => [profile.user_id, profile]),
+    );
     return {
       success: true,
       users: authData.users
@@ -87,30 +103,46 @@ export async function listManagedUsers(): Promise<
             email: user.email!,
             passwordInitializedAt: profile?.password_initialized_at ?? null,
             role: profile?.role ?? null,
-            status: (profile?.role === "USER" && !profile.password_initialized_at ? "Aguardando senha" : "Ativo") as ManagedUser["status"],
+            status: (profile?.role === "USER" &&
+            !profile.password_initialized_at
+              ? "Aguardando senha"
+              : "Ativo") as ManagedUser["status"],
             userId: user.id,
           };
         })
         .sort((left, right) => left.email.localeCompare(right.email, "pt-BR")),
     };
   } catch {
-    return { message: "A gestão de usuários não está configurada neste ambiente.", success: false };
+    return {
+      message: "A gestão de usuários não está configurada neste ambiente.",
+      success: false,
+    };
   }
 }
 
-export async function createManagedUser(input: { displayName?: string; email: string }) {
+export async function createManagedUser(input: {
+  displayName?: string;
+  email: string;
+}) {
   const authorization = await requireAdmin();
   if (!authorization.success) return authorization;
 
   try {
     const secret = createSecretClient();
-    const { data: created, error: createError } = await secret.auth.admin.createUser({
-      email: input.email,
-      email_confirm: true,
-      user_metadata: input.displayName ? { name: input.displayName } : undefined,
-    });
+    const { data: created, error: createError } =
+      await secret.auth.admin.createUser({
+        email: input.email,
+        email_confirm: true,
+        user_metadata: input.displayName
+          ? { name: input.displayName }
+          : undefined,
+      });
     if (createError || !created.user) {
-      return { message: "Não foi possível adicionar o usuário. Verifique o e-mail e tente novamente.", success: false as const };
+      return {
+        message:
+          "Não foi possível adicionar o usuário. Verifique o e-mail e tente novamente.",
+        success: false as const,
+      };
     }
     const { error: profileError } = await secret.from("user_profiles").insert({
       display_name: input.displayName?.trim() || null,
@@ -120,7 +152,11 @@ export async function createManagedUser(input: { displayName?: string; email: st
     });
     if (profileError) {
       await secret.auth.admin.deleteUser(created.user.id);
-      return { message: "Não foi possível concluir a criação do usuário. Nenhuma conta foi mantida.", success: false as const };
+      return {
+        message:
+          "Não foi possível concluir a criação do usuário. Nenhuma conta foi mantida.",
+        success: false as const,
+      };
     }
     const link = await generatePasswordSetupLink(secret, input.email);
     if (!link.success) {
@@ -129,24 +165,37 @@ export async function createManagedUser(input: { displayName?: string; email: st
     }
     return { setupLink: link.setupLink, success: true as const };
   } catch {
-    return { message: "A criação de usuários não está configurada neste ambiente.", success: false as const };
+    return {
+      message: "A criação de usuários não está configurada neste ambiente.",
+      success: false as const,
+    };
   }
 }
 
 async function generatePasswordSetupLink(
   secret: ReturnType<typeof createSecretClient>,
   email: string,
-): Promise<{ setupLink: string; success: true } | { message: string; success: false }> {
+): Promise<
+  { setupLink: string; success: true } | { message: string; success: false }
+> {
   const { data, error } = await secret.auth.admin.generateLink({
     email,
-    options: { redirectTo: `${getApplicationUrl()}/definir-senha` },
     type: "recovery",
   });
-  const setupLink = data?.properties?.action_link;
-  if (error || !setupLink) {
-    return { message: "Não foi possível gerar o link para definir a senha.", success: false };
+  const tokenHash = data?.properties?.hashed_token;
+  if (error || !tokenHash) {
+    return {
+      message: "Não foi possível gerar o link para definir a senha.",
+      success: false,
+    };
   }
-  return { setupLink, success: true };
+
+  const setupUrl = new URL("/auth/confirm", getApplicationUrl());
+  setupUrl.searchParams.set("token_hash", tokenHash);
+  setupUrl.searchParams.set("type", "recovery");
+  setupUrl.searchParams.set("next", "/definir-senha");
+
+  return { setupLink: setupUrl.toString(), success: true };
 }
 
 export async function regeneratePasswordSetupLink(userId: string) {
@@ -159,21 +208,41 @@ export async function regeneratePasswordSetupLink(userId: string) {
       .select("display_name, password_initialized_at, role, user_id")
       .eq("user_id", userId)
       .maybeSingle();
-    if (profileError || !profile || profile.role !== "USER" || profile.password_initialized_at) {
-      return { message: "Esse usuário não está aguardando a definição de senha.", success: false as const };
+    if (
+      profileError ||
+      !profile ||
+      profile.role !== "USER" ||
+      profile.password_initialized_at
+    ) {
+      return {
+        message: "Esse usuário não está aguardando a definição de senha.",
+        success: false as const,
+      };
     }
-    const { data: authData, error: authError } = await secret.auth.admin.getUserById(userId);
-    if (authError || !authData.user?.email) return { message: "Não foi possível localizar o usuário.", success: false as const };
+    const { data: authData, error: authError } =
+      await secret.auth.admin.getUserById(userId);
+    if (authError || !authData.user?.email)
+      return {
+        message: "Não foi possível localizar o usuário.",
+        success: false as const,
+      };
     return generatePasswordSetupLink(secret, authData.user.email);
   } catch {
-    return { message: "Não foi possível gerar um novo link agora.", success: false as const };
+    return {
+      message: "Não foi possível gerar um novo link agora.",
+      success: false as const,
+    };
   }
 }
 
 export async function deleteManagedUser(userId: string) {
   const authorization = await requireAdmin();
   if (!authorization.success) return authorization;
-  if (authorization.userId === userId) return { message: "Você não pode excluir sua própria conta.", success: false as const };
+  if (authorization.userId === userId)
+    return {
+      message: "Você não pode excluir sua própria conta.",
+      success: false as const,
+    };
   try {
     const secret = createSecretClient();
     const { data: profile, error: profileError } = await secret
@@ -181,26 +250,37 @@ export async function deleteManagedUser(userId: string) {
       .select("role, user_id")
       .eq("user_id", userId)
       .maybeSingle();
-    if (profileError || !profile) return { message: "Usuário não encontrado.", success: false as const };
-    if (profile.role !== "USER") return { message: "Contas de administrador não podem ser excluídas por esta tela.", success: false as const };
+    if (profileError || !profile)
+      return { message: "Usuário não encontrado.", success: false as const };
+    if (profile.role !== "USER")
+      return {
+        message:
+          "Contas de administrador não podem ser excluídas por esta tela.",
+        success: false as const,
+      };
     const { error } = await secret.auth.admin.deleteUser(userId);
-    if (error) return { message: "Não foi possível excluir o usuário agora.", success: false as const };
+    if (error)
+      return {
+        message: "Não foi possível excluir o usuário agora.",
+        success: false as const,
+      };
     return { success: true as const };
   } catch {
-    return { message: "Não foi possível excluir o usuário agora.", success: false as const };
+    return {
+      message: "Não foi possível excluir o usuário agora.",
+      success: false as const,
+    };
   }
 }
 
 export async function markPasswordInitialized(userId: string) {
   const secret = createSecretClient();
-  const { error } = await secret
+  const { data, error } = await secret
     .from("user_profiles")
     .update({ password_initialized_at: new Date().toISOString() })
     .eq("user_id", userId)
-    .is("password_initialized_at", null);
-  return !error;
-}
-
-export function getApplicationUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    .is("password_initialized_at", null)
+    .select("user_id")
+    .maybeSingle();
+  return !error && data?.user_id === userId;
 }

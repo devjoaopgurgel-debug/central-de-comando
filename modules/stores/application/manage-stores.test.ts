@@ -26,6 +26,7 @@ const storeValues: StoreWritableFields = {
 const storedStore: Store = {
   ...storeValues,
   created_at: "2026-09-12T12:00:00Z",
+  deleted_at: null,
   id: "40000000-0000-4000-8000-000000000041",
   logo_path: null,
   updated_at: "2026-09-12T12:00:00Z",

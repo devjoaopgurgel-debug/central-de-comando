@@ -570,12 +570,67 @@ export type Database = {
         };
         Relationships: [];
       };
+      store_property_types: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      store_unit_types: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       stores: {
         Row: {
           address: string;
           city: string;
           code: string;
           created_at: string;
+          deleted_at: string | null;
           employees_count: number;
           id: string;
           is_active: boolean;
@@ -583,10 +638,10 @@ export type Database = {
           manager_name: string;
           name: string;
           opening_date: string;
-          ownership_type: Database["public"]["Enums"]["store_ownership_type"];
+          ownership_type: string;
           state: string;
           status: Database["public"]["Enums"]["store_status"];
-          unit_type: Database["public"]["Enums"]["store_unit_type"];
+          unit_type: string;
           updated_at: string;
         };
         Insert: {
@@ -594,6 +649,7 @@ export type Database = {
           city: string;
           code: string;
           created_at?: string;
+          deleted_at?: string | null;
           employees_count: number;
           id?: string;
           is_active?: boolean;
@@ -601,10 +657,10 @@ export type Database = {
           manager_name: string;
           name: string;
           opening_date: string;
-          ownership_type: Database["public"]["Enums"]["store_ownership_type"];
+          ownership_type: string;
           state: string;
           status?: Database["public"]["Enums"]["store_status"];
-          unit_type: Database["public"]["Enums"]["store_unit_type"];
+          unit_type: string;
           updated_at?: string;
         };
         Update: {
@@ -612,6 +668,7 @@ export type Database = {
           city?: string;
           code?: string;
           created_at?: string;
+          deleted_at?: string | null;
           employees_count?: number;
           id?: string;
           is_active?: boolean;
@@ -619,10 +676,10 @@ export type Database = {
           manager_name?: string;
           name?: string;
           opening_date?: string;
-          ownership_type?: Database["public"]["Enums"]["store_ownership_type"];
+          ownership_type?: string;
           state?: string;
           status?: Database["public"]["Enums"]["store_status"];
-          unit_type?: Database["public"]["Enums"]["store_unit_type"];
+          unit_type?: string;
           updated_at?: string;
         };
         Relationships: [];

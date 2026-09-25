@@ -15,7 +15,12 @@ import {
 import { storeFormSchema } from "@/schemas/store.schema";
 import { cityValidationError } from "@/lib/store-location-validation";
 import { validateMunicipalityInState } from "@/services/locations/brazil-locations.service";
-import { createSupabaseStoreCommandGateway, hasDeletedStoreCode } from "@/services/stores/store.service";
+import { isActiveStoreClassification } from "@/services/registries/general-registries.service";
+import {
+  createSupabaseStoreCommandGateway,
+  getStoreById,
+} from "@/services/stores/store.service";
+import type { Store } from "@/modules/stores/domain/store";
 
 function readStoreFormData(formData: FormData) {
   return {
@@ -45,6 +50,35 @@ async function locationErrors(data: { city: string; state: string }) {
   return message ? { city: [message] } : undefined;
 }
 
+async function classificationErrors(
+  data: { ownership_type: string; unit_type: string },
+  current?: Pick<Store, "ownership_type" | "unit_type">,
+) {
+  try {
+    const [unitTypeAvailable, propertyTypeAvailable] = await Promise.all([
+      data.unit_type === current?.unit_type
+        ? true
+        : isActiveStoreClassification("unit", data.unit_type),
+      data.ownership_type === current?.ownership_type
+        ? true
+        : isActiveStoreClassification("property", data.ownership_type),
+    ]);
+    return {
+      ...(unitTypeAvailable
+        ? {}
+        : { unit_type: ["Selecione um tipo de unidade ativo."] }),
+      ...(propertyTypeAvailable
+        ? {}
+        : { ownership_type: ["Selecione um tipo de propriedade ativo."] }),
+    };
+  } catch {
+    return {
+      ownership_type: ["Não foi possível validar o tipo de propriedade."],
+      unit_type: ["Não foi possível validar o tipo de unidade."],
+    };
+  }
+}
+
 export async function createStoreAction(
   _previousState: StoreFormState,
   formData: FormData,
@@ -58,8 +92,9 @@ export async function createStoreAction(
   const invalidLocation = await locationErrors(parsed.data);
   if (invalidLocation) return { fieldErrors: invalidLocation };
 
-  if (await hasDeletedStoreCode(parsed.data.code)) {
-    return { fieldErrors: { code: ["Já existe uma unidade excluída com este código. Restaure-a em Histórico → Excluídos."] } };
+  const invalidClassifications = await classificationErrors(parsed.data);
+  if (Object.keys(invalidClassifications).length) {
+    return { fieldErrors: invalidClassifications };
   }
 
   let result;
@@ -74,9 +109,6 @@ export async function createStoreAction(
   if (!result.success) {
     if (result.reason === "unauthenticated") redirect("/login?reason=session");
     if (result.reason === "duplicate") {
-      if (await hasDeletedStoreCode(parsed.data.code)) {
-        return { fieldErrors: { code: ["Já existe uma unidade excluída com este código. Restaure-a em Histórico → Excluídos."] } };
-      }
       return {
         fieldErrors: { code: ["Já existe uma unidade com este código."] },
       };
@@ -102,6 +134,18 @@ export async function updateStoreAction(
 
   const invalidLocation = await locationErrors(parsed.data);
   if (invalidLocation) return { fieldErrors: invalidLocation };
+
+  const current = await getStoreById(id);
+  if (!current.success) {
+    return { message: "A unidade não existe mais ou não foi encontrada." };
+  }
+  const invalidClassifications = await classificationErrors(
+    parsed.data,
+    current.store,
+  );
+  if (Object.keys(invalidClassifications).length) {
+    return { fieldErrors: invalidClassifications };
+  }
 
   let result;
 

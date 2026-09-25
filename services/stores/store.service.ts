@@ -24,12 +24,6 @@ export type StoreDetailResult =
   | { store: Store; success: true }
   | { kind: "error" | "not_found"; message: string; success: false };
 
-export async function hasDeletedStoreCode(code: string) {
-  const supabase = await createClient();
-  const { data } = await supabase.from("stores").select("id").eq("code", code).not("deleted_at", "is", null).maybeSingle();
-  return Boolean(data);
-}
-
 export async function listStores(
   filters: StoreFilters = {},
 ): Promise<StoreListResult> {

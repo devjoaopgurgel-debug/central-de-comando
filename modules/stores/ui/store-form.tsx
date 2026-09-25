@@ -21,18 +21,19 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { StateCityFields } from "@/modules/stores/ui/state-city-fields";
 import {
-  STORE_OWNERSHIP_TYPES,
-  STORE_OWNERSHIP_TYPE_LABELS,
   STORE_STATUSES,
   STORE_STATUS_META,
-  STORE_UNIT_TYPES,
-  STORE_UNIT_TYPE_LABELS,
   type Store,
 } from "@/modules/stores/domain/store";
+import type { StoreClassification } from "@/services/registries/general-registries.service";
 
-type StoreFormProps =
+type StoreFormProps = {
+  propertyTypes: StoreClassification[];
+  unitTypes: StoreClassification[];
+} & (
   | { mode: "create"; store?: never; suggestedCode: string }
-  | { mode: "edit"; store: Store; suggestedCode?: never };
+  | { mode: "edit"; store: Store; suggestedCode?: never }
+);
 
 function SaveButton({ mode }: { mode: StoreFormProps["mode"] }) {
   const { pending } = useFormStatus();
@@ -144,28 +145,30 @@ export function StoreForm(props: StoreFormProps) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Select
-            defaultValue={store?.unit_type ?? "STREET"}
+            defaultValue={store?.unit_type ?? ""}
             error={state.fieldErrors?.unit_type?.[0]}
             id="unit_type"
             label="Tipo de unidade"
             name="unit_type"
           >
-            {STORE_UNIT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {STORE_UNIT_TYPE_LABELS[type]}
+            <option value="">Selecione</option>
+            {props.unitTypes.map((type) => (
+              <option key={type.id} value={type.name}>
+                {type.name}
               </option>
             ))}
           </Select>
           <Select
-            defaultValue={store?.ownership_type ?? "OWNED"}
+            defaultValue={store?.ownership_type ?? ""}
             error={state.fieldErrors?.ownership_type?.[0]}
             id="ownership_type"
             label="Tipo de propriedade"
             name="ownership_type"
           >
-            {STORE_OWNERSHIP_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {STORE_OWNERSHIP_TYPE_LABELS[type]}
+            <option value="">Selecione</option>
+            {props.propertyTypes.map((type) => (
+              <option key={type.id} value={type.name}>
+                {type.name}
               </option>
             ))}
           </Select>

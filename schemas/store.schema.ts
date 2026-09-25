@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 import {
-  STORE_OWNERSHIP_TYPES,
   STORE_STATUSES,
-  STORE_UNIT_TYPES,
 } from "@/modules/stores/domain/store";
 import { isBrazilianState } from "@/lib/brazilian-states";
 
@@ -57,9 +55,10 @@ export const storeFormSchema = z.object({
     .string()
     .min(1, "Informe a data de abertura.")
     .refine(isCalendarDate, "Informe uma data válida."),
-  ownership_type: z.enum(STORE_OWNERSHIP_TYPES, {
-    error: "Selecione o tipo de propriedade.",
-  }),
+  ownership_type: requiredText("Selecione o tipo de propriedade.").max(
+    100,
+    "Informe um tipo de propriedade com até 100 caracteres.",
+  ),
   state: z
     .string()
     .trim()
@@ -70,9 +69,10 @@ export const storeFormSchema = z.object({
         .refine(isBrazilianState, "Selecione uma UF brasileira válida."),
     ),
   status: z.enum(STORE_STATUSES, { error: "Selecione o status." }),
-  unit_type: z.enum(STORE_UNIT_TYPES, {
-    error: "Selecione o tipo de unidade.",
-  }),
+  unit_type: requiredText("Selecione o tipo de unidade.").max(
+    100,
+    "Informe um tipo de unidade com até 100 caracteres.",
+  ),
 });
 
 export type StoreFormInput = z.infer<typeof storeFormSchema>;

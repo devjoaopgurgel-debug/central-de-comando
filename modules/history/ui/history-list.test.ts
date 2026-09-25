@@ -11,4 +11,11 @@ describe("Histórico: documentos na seleção", () => {
     expect(source).toContain("documentos precisam");
     expect(source).toContain("mode === \"deleted\" ? <Button onClick={onDelete}");
   });
+  it("sempre encerra o loading, trata exceções e confirma o sucesso", () => {
+    expect(source).toContain("} finally {");
+    expect(source).toContain("setPending(false)");
+    expect(source).toContain("Não foi possível concluir esta operação. Tente novamente.");
+    expect(source).toContain("Item excluído permanentemente com sucesso.");
+    expect(source).toContain("router.refresh()");
+  });
 });

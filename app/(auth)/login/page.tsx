@@ -27,7 +27,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       ? "Sua sessão terminou. Entre novamente para continuar."
       : reason === "configuration"
         ? "O acesso está indisponível até a configuração do Supabase ser concluída."
-        : null;
+        : reason === "first-access-complete"
+          ? "Senha definida com sucesso. Entre para acessar o NEXO."
+          : null;
 
   return (
     <main className="bg-canvas relative grid min-h-screen overflow-hidden lg:grid-cols-[1.08fr_0.92fr]">

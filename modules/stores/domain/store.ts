@@ -39,16 +39,24 @@ export const STORE_STATUS_META: Record<
   INACTIVE: { label: "Inativa", tone: "neutral" },
 };
 
-export const STORE_UNIT_TYPE_LABELS: Record<StoreUnitType, string> = {
+const LEGACY_UNIT_TYPE_LABELS: Record<string, string> = {
   EXPRESS: "Express",
   MALL: "Shopping",
   STREET: "Rua",
 };
 
-export const STORE_OWNERSHIP_TYPE_LABELS: Record<StoreOwnershipType, string> = {
+const LEGACY_OWNERSHIP_TYPE_LABELS: Record<string, string> = {
   FRANCHISED: "Franqueada",
   OWNED: "Própria",
 };
+
+export function storeUnitTypeLabel(value: StoreUnitType) {
+  return LEGACY_UNIT_TYPE_LABELS[value] ?? value;
+}
+
+export function storeOwnershipTypeLabel(value: StoreOwnershipType) {
+  return LEGACY_OWNERSHIP_TYPE_LABELS[value] ?? value;
+}
 
 export const STORE_STATUSES = [
   "ACTIVE",
@@ -56,17 +64,6 @@ export const STORE_STATUSES = [
   "CRITICAL",
   "INACTIVE",
 ] as const satisfies readonly StoreStatus[];
-
-export const STORE_UNIT_TYPES = [
-  "STREET",
-  "MALL",
-  "EXPRESS",
-] as const satisfies readonly StoreUnitType[];
-
-export const STORE_OWNERSHIP_TYPES = [
-  "OWNED",
-  "FRANCHISED",
-] as const satisfies readonly StoreOwnershipType[];
 
 export function isStoreStatus(value: string | undefined): value is StoreStatus {
   return STORE_STATUSES.some((status) => status === value);

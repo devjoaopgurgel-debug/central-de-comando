@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getApplicationUrl } from "@/config/application-url";
 import { createClient } from "@/lib/supabase/server";
 import { verifyCurrentUserPassword } from "@/lib/supabase/reauthenticate";
 import { emailChangeSchema, inviteUserSchema, passwordChangeSchema } from "@/schemas/user-account.schema";
@@ -61,10 +62,9 @@ export async function changeOwnEmailAction(
     return { fieldErrors: { email: ["Informe um e-mail diferente do atual."] } };
   }
 
-  const applicationUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
   const { data, error } = await supabase.auth.updateUser(
     { email: nextEmail },
-    { emailRedirectTo: `${applicationUrl}/auth/callback?next=/perfil` },
+    { emailRedirectTo: `${getApplicationUrl()}/auth/callback?next=/perfil` },
   );
   if (error) return { message: emailChangeErrorMessage(error.message) };
 

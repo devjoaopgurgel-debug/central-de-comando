@@ -1,290 +1,428 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
 
 type Topic = {
   actionLabel?: string;
+  dataFlow: string;
+  how: string[];
   href: string;
   id: string;
-  intro: string;
+  impacts: string[];
   label: string;
-  steps: string[];
+  purpose: string;
   title: string;
+  when: string;
 };
 
 const topics: Topic[] = [
   {
-    href: "/fornecedores/novo",
-    actionLabel: "Novo fornecedor",
-    id: "suppliers",
-    label: "Fornecedores",
-    title: "Centralize prestadores e contatos",
-    intro:
-      "Fornecedores reúne prestadores usados pela rede e preserva o nome usado em cada manutenção.",
-    steps: [
-      "Cadastre quando um prestador for recorrente ou precisar de contato rápido.",
-      "Informe categoria, contato, CNPJ opcional e localização.",
-      "Inative sem apagar o histórico.",
-      "Em Manutenção, escolha cadastrado ou manual; o nome usado fica preservado.",
+    actionLabel: "Abrir Início",
+    dataFlow:
+      "A tela apenas organiza informações já cadastradas. Cada cartão ou aviso leva ao registro de origem, sem criar uma cópia.",
+    how: [
+      "Comece pela fila O que precisa da sua atenção.",
+      "Confira Receita, Meta, crescimento, Ticket Médio e TC no período selecionado.",
+      "Abra a unidade ou pendência indicada para entender o contexto e agir.",
     ],
-  },
-  {
-    href: "/documentos/novo",
-    actionLabel: "Adicionar documento",
-    id: "documents",
-    label: "Documentos",
-    title: "Guarde documentos gerais e evidências operacionais",
-    intro:
-      "Documentos mantém arquivos privados por unidade. Uma evidência é o mesmo documento, associado a uma ação, auditoria, visita ou manutenção.",
-    steps: [
-      "Use Adicionar documento para escolher unidade, título, categoria, arquivo e datas.",
-      "PDF, imagens, planilhas e documentos Office são aceitos até 20 MB; o arquivo fica privado e é aberto por link temporário.",
-      "Validade vencida entra na atenção da Visão Geral; documentos que vencem em breve ajudam no planejamento.",
-      "No detalhe de uma ação, auditoria, visita ou manutenção, use Adicionar evidência para manter o vínculo correto.",
-      "Arquive documentos que não devem aparecer na rotina, sem apagar o arquivo ou o histórico.",
-    ],
-  },
-  {
-    href: "/manutencoes/nova",
-    actionLabel: "Nova ocorrência",
-    id: "maintenance",
-    label: "Manutenção",
-    title: "Acompanhe ocorrências estruturais até a resolução",
-    intro:
-      "Manutenção registra problemas físicos da unidade, prioridade, prazo, fornecedor, custos e o histórico das decisões tomadas até a conclusão.",
-    steps: [
-      "Crie uma ocorrência com unidade, tipo, título, descrição e prioridade.",
-      "Informe responsável, fornecedor, prazo e custo estimado quando esses dados estiverem disponíveis.",
-      "Inicie, aguarde, retome ou conclua registrando resolução e custo final.",
-      "Use a timeline e a listagem da unidade para acompanhar atrasos e histórico.",
-    ],
-  },
-  {
-    href: "/visitas/nova",
-    actionLabel: "Agendar visita",
-    id: "visits",
-    label: "Visitas",
-    title: "Planeje e registre o trabalho de campo",
-    intro:
-      "Visitas conectam uma unidade, um tipo de acompanhamento, responsável, horário e os registros do que foi encontrado em campo.",
-    steps: [
-      "Use Agendar visita e escolha unidade, tipo, data, horário e responsável.",
-      "No dia da visita, abra o detalhe e selecione Iniciar visita.",
-      "Registre achados e próximos passos; ao terminar, conclua ou cancele sem apagar o histórico.",
-      "Consulte visitas anteriores pela listagem ou no detalhe da unidade.",
-    ],
-  },
-  {
-    href: "/agenda",
-    actionLabel: "Abrir Agenda",
-    id: "agenda",
-    label: "Agenda",
-    title: "Veja onde a operação precisa estar",
-    intro:
-      "A Agenda é uma visualização das visitas planejadas. Ela não cria dados separados e ajuda a identificar dias ocupados e visitas atrasadas.",
-    steps: [
-      "Navegue entre meses ou use Hoje para voltar ao período atual.",
-      "Selecione um dia para listar as visitas previstas naquele horário.",
-      "Abra uma visita para ver contexto, responsável e ações disponíveis.",
-      "Visitas agendadas cujo horário passou são identificadas como atrasadas.",
-    ],
-  },
-  {
-    href: "/",
-    id: "starting",
-    label: "Começando",
-    title: "Como se orientar no NEXO",
-    intro:
-      "Siga este fluxo para transformar dados e problemas da rede em acompanhamento até o resultado.",
-    steps: [
-      "Importe a planilha comercial aprovada em Importações.",
-      "Abra Início para ver a rede, os indicadores e o que exige atenção.",
-      "Abra a unidade indicada para entender o contexto completo.",
-      "Crie uma ação com responsável e prazo para o que precisa ser resolvido.",
-      "Acompanhe o andamento e registre o resultado no detalhe da ação.",
-      "Use auditoria, visita ou manutenção quando forem necessários para o caso.",
-      "Anexe documentos ou evidências ao registro operacional correspondente.",
-    ],
-  },
-  {
     href: "/",
     id: "overview",
-    label: "Visão Geral",
-    title: "Acompanhe o que está acontecendo na rede",
-    intro:
-      "A Visão Geral reúne indicadores do período, fatos que exigem atenção, ranking, importações recentes e atalhos para o trabalho recorrente.",
-    steps: [
-      "Escolha um período pronto ou informe datas personalizadas.",
-      "Abra um fato de atenção para ir diretamente ao item relacionado.",
-      "Use os atalhos para iniciar importações, ações, auditorias ou novos cadastros.",
+    impacts: [
+      "Importações alimentam os indicadores comerciais, o ranking e os comparativos.",
+      "Ações, auditorias, visitas, manutenções e documentos vencidos alimentam a fila de atenção.",
     ],
+    label: "Início / Dashboard",
+    purpose:
+      "Mostrar rapidamente como está a rede, quais resultados merecem análise e o que precisa de uma decisão.",
+    title: "Comece o dia pelas prioridades da rede",
+    when:
+      "Ao entrar no NEXO, no início de uma reunião ou sempre que precisar decidir onde atuar primeiro.",
   },
   {
+    actionLabel: "Abrir Unidades",
+    dataFlow:
+      "O cadastro vira a referência da unidade em importações, indicadores, ações, auditorias, visitas, manutenções, documentos e filtros.",
+    how: [
+      "Informe código, nome, UF, cidade, endereço, gerente e data de abertura.",
+      "Escolha Tipo de unidade para classificar o formato ou local da operação; essa lista é administrada em Cadastros Gerais.",
+      "Escolha Tipo de propriedade para registrar a relação de propriedade ou ocupação; essa lista também é administrada em Cadastros Gerais.",
+      "Informe quantidade de funcionários, status operacional e se o cadastro está ativo.",
+      "Use o detalhe da unidade como visão 360° para consultar comercial e pendências.",
+    ],
     href: "/unidades",
     id: "stores",
-    label: "Unidades",
-    title: "Cadastre e mantenha as unidades",
-    intro:
-      "A listagem permite buscar, filtrar e abrir o detalhe de cada unidade. O cadastro mantém o histórico, inclusive quando a unidade é inativada.",
-    steps: [
-      "Selecione Nova unidade e preencha código, identificação, localização e operação.",
-      "Escolha a UF; em seguida, selecione uma cidade da lista oficial exibida.",
-      "No detalhe, edite o cadastro ou altere sua situação sem perder informações históricas.",
+    impacts: [
+      "O código identifica a unidade nas planilhas de importação.",
+      "O status e os dados cadastrais aparecem na listagem e no detalhe da unidade.",
+      "Inativar mantém o histórico; excluir envia a unidade ao Histórico para possível restauração.",
     ],
+    label: "Unidades",
+    purpose:
+      "Manter o cadastro mestre de cada ponto da Rede Rubens e reunir sua visão comercial e operacional.",
+    title: "Cadastre a unidade uma vez e reutilize em todo o NEXO",
+    when:
+      "Quando uma unidade for aberta, tiver dados alterados, mudar de situação ou precisar ser consultada.",
   },
   {
+    actionLabel: "Abrir Importações",
+    dataFlow:
+      "Após a revisão e conclusão, as linhas válidas atualizam a base comercial usada por Dashboard, Indicadores, Ranking e análise da Unidade.",
+    how: [
+      "Baixe o modelo oficial e não altere os nomes das colunas.",
+      "Preencha Unidade, Data e Venda. Unidade deve usar o código cadastrado no NEXO.",
+      "Quando disponíveis, preencha Meta, LY, Ticket Médio, TC e Venda de Produtos.",
+      "TC significa Clientes atendidos; TM significa Ticket Médio; LY significa Venda do ano anterior.",
+      "Envie a planilha, revise o resumo e abra os erros para corrigir linhas rejeitadas.",
+    ],
     href: "/importacoes",
     id: "imports",
-    label: "Importações",
-    title: "Importe dados comerciais com rastreabilidade",
-    intro:
-      "Cada importação mantém arquivo, período, resultados e eventuais linhas rejeitadas para que o dado de origem seja conferido.",
-    steps: [
-      "Baixe o modelo, preencha Unidade, Data e Venda e envie a planilha.",
-      "Meta, LY, TM, TC e Venda de Produtos são opcionais.",
-      "TC é a quantidade de clientes atendidos; TM é o valor médio gasto por cliente; LY é a venda do mesmo período do ano anterior.",
-      "Revise a situação da importação após o processamento.",
-      "Abra o detalhe quando houver rejeições para identificar as linhas que precisam de correção.",
+    impacts: [
+      "Venda e Meta formam receita, atingimento e parte do ranking.",
+      "LY permite calcular crescimento contra o ano anterior.",
+      "Ticket Médio, TC e Venda de Produtos aparecem nas análises comerciais quando informados.",
     ],
+    label: "Importações",
+    purpose:
+      "Levar os resultados comerciais da planilha oficial para o NEXO com revisão, erros claros e rastreabilidade.",
+    title: "Importe, revise e só então use os dados",
+    when:
+      "Sempre que houver uma nova planilha comercial aprovada para uma data ou período da rede.",
   },
   {
+    dataFlow:
+      "Os números vêm das importações comerciais concluídas e são agrupados pelo período e pelas unidades escolhidas.",
+    how: [
+      "Escolha o período que deseja analisar.",
+      "Filtre uma unidade quando precisar sair da visão consolidada.",
+      "Compare Receita, Meta, % da Meta, LY, crescimento, Ticket Médio, TC e Venda de Produtos.",
+      "Leia os avisos de cobertura antes de concluir que uma métrica ausente vale zero.",
+    ],
     href: "/indicadores",
     id: "indicators",
-    label: "Indicadores",
-    title: "Compare os indicadores comerciais",
-    intro:
-      "Indicadores consolida os dados importados no período escolhido e permite observar a performance de cada unidade com o contexto da cobertura disponível.",
-    steps: [
-      "Defina o período de análise.",
-      "Use filtros de unidade quando precisar reduzir o recorte.",
-      "Leia os avisos de cobertura antes de comparar métricas incompletas.",
+    impacts: [
+      "Ajuda a identificar desvios que podem virar uma ação, visita ou acompanhamento da unidade.",
+      "Usa a mesma base comercial apresentada no Dashboard e no Ranking.",
     ],
+    label: "Indicadores",
+    purpose:
+      "Analisar o desempenho comercial consolidado ou por unidade sem precisar voltar à planilha.",
+    title: "Entenda o resultado por período e unidade",
+    when:
+      "Em análises de desempenho, reuniões comerciais ou investigação de uma unidade abaixo da meta.",
   },
   {
+    dataFlow:
+      "O NEXO ordena as unidades usando os dados comerciais já importados para o período selecionado.",
+    how: [
+      "Escolha o período da comparação.",
+      "Leia posição, unidade, receita, meta, % da meta e variação contra LY.",
+      "Abra a unidade para investigar os dados e pendências que explicam a posição.",
+    ],
     href: "/ranking",
     id: "ranking",
+    impacts: [
+      "Destaca unidades que merecem reconhecimento ou acompanhamento.",
+      "Não altera resultados; apenas compara a mesma base usada em Indicadores.",
+    ],
     label: "Ranking",
-    title: "Ordene as unidades pelo desempenho",
-    intro:
-      "O Ranking organiza as unidades a partir dos dados comerciais do período, mantendo o acesso ao detalhe e aos indicadores de cada ponto.",
-    steps: [
-      "Escolha o mesmo período da análise desejada.",
-      "Observe receita, atingimento e crescimento antes de comparar posições.",
-      "Abra uma unidade para investigar o indicador que compõe sua posição.",
-    ],
+    purpose:
+      "Comparar as unidades de forma objetiva e mostrar quais estão acima ou abaixo do desempenho esperado.",
+    title: "Compare posições sem perder o contexto",
+    when:
+      "Quando precisar priorizar análises entre unidades no mesmo período.",
   },
   {
-    href: "/acoes",
+    actionLabel: "Nova ação",
+    dataFlow:
+      "A ação fica ligada à unidade, aparece na visão 360° e pode receber tarefas e documentos como evidências.",
+    how: [
+      "Escolha a unidade e descreva o problema com um título direto.",
+      "Defina prioridade, responsável, prazo e o que será feito.",
+      "Atualize tarefas e andamento durante a execução.",
+      "Registre o resultado antes de concluir.",
+    ],
+    href: "/acoes/nova",
     id: "actions",
-    label: "Ações",
-    title: "Transforme problemas em acompanhamento operacional",
-    intro:
-      "Ações registra problema, plano, responsável, prazo, custo e tarefas. A listagem destaca o que está atrasado e permite filtrar o trabalho aberto.",
-    steps: [
-      "Crie uma ação e associe-a à unidade responsável pelo problema.",
-      "Escolha uma categoria e um responsável previamente cadastrados, quando disponíveis.",
-      "Atualize tarefas e resultado no detalhe para manter o andamento confiável.",
+    impacts: [
+      "Ações atrasadas aparecem na fila de atenção do Dashboard.",
+      "O detalhe da unidade mostra as ações abertas e seu andamento.",
     ],
+    label: "Ações",
+    purpose:
+      "Transformar um problema ou oportunidade em trabalho com responsável, prioridade, prazo e resultado.",
+    title: "Converta decisões em acompanhamento",
+    when:
+      "Quando algo precisa ser resolvido e não pode depender apenas de conversa ou memória.",
   },
   {
+    dataFlow:
+      "O checklist é um modelo. Ao criar uma auditoria, seus itens são copiados para aquela execução e passam a ter histórico próprio.",
+    how: [
+      "Crie um modelo com nome, categoria e descrição.",
+      "Adicione itens objetivos e organize a ordem da verificação.",
+      "Marque como obrigatórios apenas os itens que realmente impedem a conclusão.",
+      "Inative modelos que não devem ser usados em novas auditorias.",
+    ],
     href: "/checklists",
     id: "checklists",
+    impacts: [
+      "Define as perguntas disponíveis ao iniciar uma auditoria.",
+      "Alterar o modelo não muda auditorias que já foram criadas.",
+    ],
     label: "Checklists",
-    title: "Crie modelos reutilizáveis de verificação",
-    intro:
-      "Checklists definem itens e categorias que serão copiados para cada auditoria. Alterar um modelo não modifica auditorias já criadas.",
-    steps: [
-      "Crie um checklist com nome, categoria e itens objetivos.",
-      "Organize os itens na sequência em que a verificação deve acontecer.",
-      "Inative modelos que não devem aparecer em novas auditorias, preservando o histórico.",
-    ],
+    purpose:
+      "Criar modelos reutilizáveis para verificações padronizadas da rede.",
+    title: "Checklist é o modelo; auditoria é a execução",
+    when:
+      "Quando a mesma rotina de verificação precisa ser repetida em uma ou várias unidades.",
   },
   {
-    href: "/auditorias",
+    actionLabel: "Nova auditoria",
+    dataFlow:
+      "A auditoria guarda uma cópia dos itens do checklist, suas respostas, observações e evidências ligadas à execução.",
+    how: [
+      "Escolha unidade, checklist ativo, data e responsável.",
+      "Responda cada item como conforme, não conforme ou não aplicável.",
+      "Acompanhe o progresso e registre observações onde houver contexto.",
+      "Revise as não conformidades antes de concluir.",
+    ],
+    href: "/auditorias/nova",
     id: "audits",
-    label: "Auditorias",
-    title: "Execute auditorias e acompanhe não conformidades",
-    intro:
-      "Ao iniciar uma auditoria, o checklist é copiado como um snapshot. Por isso, as respostas permanecem consistentes mesmo que o modelo seja alterado depois.",
-    steps: [
-      "Selecione uma unidade, um checklist ativo, data e responsável.",
-      "Responda cada item e registre observações quando necessário.",
-      "Acompanhe o progresso, o índice e as não conformidades na listagem e no detalhe.",
+    impacts: [
+      "Não conformidades aparecem no resumo da auditoria e podem chamar atenção no Dashboard.",
+      "A execução aparece no detalhe da unidade e pode receber documentos ou evidências.",
     ],
+    label: "Auditorias",
+    purpose:
+      "Executar uma verificação em uma unidade e registrar progresso e não conformidades.",
+    title: "Registre a execução, não apenas o modelo",
+    when:
+      "Quando uma unidade precisar ser avaliada por um checklist já preparado.",
   },
   {
+    actionLabel: "Abrir Agenda",
+    dataFlow:
+      "A Agenda organiza as visitas cadastradas; ela não cria um segundo registro separado.",
+    how: [
+      "Navegue pelo mês ou volte para Hoje.",
+      "Selecione um dia para ver horário, unidade, tipo, responsável e status.",
+      "Abra a visita para iniciar, registrar achados ou concluir.",
+    ],
+    href: "/agenda",
+    id: "agenda",
+    impacts: [
+      "Visitas atrasadas podem aparecer na fila de atenção.",
+      "Mudanças feitas na visita são refletidas automaticamente na Agenda.",
+    ],
+    label: "Agenda",
+    purpose:
+      "Dar uma leitura simples dos compromissos de campo por data e horário.",
+    title: "Planeje o trabalho de campo pelo calendário",
+    when:
+      "No planejamento diário ou semanal e antes de organizar deslocamentos entre unidades.",
+  },
+  {
+    actionLabel: "Agendar visita",
+    dataFlow:
+      "A visita fica ligada à unidade e registra agenda, andamento, achados, próximos passos e documentos.",
+    how: [
+      "Escolha unidade, tipo de visita, data, horário, responsável e objetivo.",
+      "No dia marcado, abra o detalhe e inicie a visita.",
+      "Registre achados e próximos passos de forma objetiva.",
+      "Conclua ou cancele para manter a agenda atualizada.",
+    ],
+    href: "/visitas/nova",
+    id: "visits",
+    impacts: [
+      "Aparece na Agenda, no detalhe da unidade e nos compromissos do Dashboard.",
+      "Pode receber documentos e evidências da visita.",
+    ],
+    label: "Visitas",
+    purpose:
+      "Planejar uma ida à unidade e preservar o que foi observado e combinado em campo.",
+    title: "Da agenda ao registro do que aconteceu",
+    when:
+      "Quando houver acompanhamento presencial, reunião local ou verificação em campo.",
+  },
+  {
+    actionLabel: "Nova ocorrência",
+    dataFlow:
+      "A ocorrência fica ligada à unidade e preserva prioridade, responsável, fornecedor, prazos, custos, resolução e evidências.",
+    how: [
+      "Informe unidade, tipo, problema, prioridade e descrição.",
+      "Adicione responsável, prazo e fornecedor cadastrado ou manual quando necessário.",
+      "Atualize o status durante o atendimento.",
+      "Na conclusão, registre resolução e custo final.",
+    ],
+    href: "/manutencoes/nova",
+    id: "maintenance",
+    impacts: [
+      "Ocorrências urgentes ou atrasadas podem aparecer no Dashboard.",
+      "O detalhe da unidade reúne manutenções abertas e o histórico concluído.",
+    ],
+    label: "Manutenção",
+    purpose:
+      "Acompanhar problemas físicos, estruturais ou de equipamentos até a resolução.",
+    title: "Registre o problema e acompanhe até resolver",
+    when:
+      "Quando uma ocorrência exigir prioridade, prazo, responsável, fornecedor ou custo.",
+  },
+  {
+    actionLabel: "Adicionar documento",
+    dataFlow:
+      "O arquivo fica privado e ligado à unidade. Quando criado por uma ação, auditoria, visita ou manutenção, também aparece como evidência desse contexto.",
+    how: [
+      "Escolha unidade, título, categoria, arquivo, data e validade quando houver.",
+      "Use o botão Adicionar evidência dentro do registro operacional para criar o vínculo correto.",
+      "Abra imagens e PDFs pelo link temporário; arquivos Office são baixados.",
+      "Arquive o que não deve aparecer na rotina sem apagar o arquivo.",
+    ],
+    href: "/documentos/novo",
+    id: "documents",
+    impacts: [
+      "Documentos vencidos aparecem na fila de atenção.",
+      "O detalhe da unidade e do registro operacional mostram os arquivos relacionados.",
+    ],
+    label: "Documentos",
+    purpose:
+      "Guardar documentos da unidade e evidências de trabalhos operacionais com acesso privado.",
+    title: "Guarde o arquivo no contexto certo",
+    when:
+      "Quando um arquivo precisar ser consultado depois, comprovar uma execução ou ter validade acompanhada.",
+  },
+  {
+    actionLabel: "Novo fornecedor",
+    dataFlow:
+      "O fornecedor cadastrado pode ser escolhido na Manutenção. O nome usado é salvo como histórico na ocorrência.",
+    how: [
+      "Cadastre nome, categoria, contato, telefone e, se houver, CNPJ e localização.",
+      "Mantenha ativo enquanto puder ser escolhido em novas ocorrências.",
+      "Na Manutenção, use um fornecedor cadastrado ou informe um nome manual.",
+    ],
+    href: "/fornecedores/novo",
+    id: "suppliers",
+    impacts: [
+      "Centraliza contato e localização sem transformar o NEXO em um CRM.",
+      "Inativar impede novas escolhas, mas não apaga o nome das manutenções antigas.",
+    ],
+    label: "Fornecedores",
+    purpose:
+      "Manter prestadores recorrentes e seus contatos disponíveis para ocorrências de manutenção.",
+    title: "Cadastre prestadores usados pela rede",
+    when:
+      "Quando um prestador for recorrente ou seus dados precisarem ficar acessíveis à operação.",
+  },
+  {
+    actionLabel: "Abrir Cadastros Gerais",
+    dataFlow:
+      "Os itens ativos aparecem como opções nos formulários. Registros antigos mantêm o texto que já foi salvo, mesmo se a opção sair de uso.",
+    how: [
+      "Administre categorias, responsáveis, tipos de visita, manutenção, unidade e propriedade.",
+      "Use Inativar para deixar de oferecer uma opção nova sem tratá-la como excluída.",
+      "Use Excluir para fazer soft delete: o item sai do uso comum e vai para Histórico quando aplicável.",
+      "Use Restaurar no Histórico para recuperar um item excluído.",
+      "Use Excluir permanentemente apenas quando o item não deve existir mais; essa ação exige confirmação de identidade e não pode ser desfeita.",
+    ],
     href: "/cadastros",
     id: "registries",
-    label: "Cadastros Gerais",
-    title: "Mantenha listas comuns sob controle",
-    intro:
-      "Categorias de ação, categorias de checklist e responsáveis podem ser reutilizados nos formulários. Inativar remove a opção de novos preenchimentos, sem apagar os nomes do histórico.",
-    steps: [
-      "Cadastre somente nomes que serão usados de forma recorrente.",
-      "Atualize um registro quando o nome ou contato mudar.",
-      "Inative registros obsoletos em vez de excluí-los.",
+    impacts: [
+      "Tipos de unidade e propriedade alimentam o formulário de Unidade.",
+      "Categorias e responsáveis padronizam Ações, Checklists, Visitas, Manutenções, Documentos e Fornecedores.",
     ],
+    label: "Cadastros Gerais",
+    purpose:
+      "Administrar listas e opções reutilizadas em vários formulários do NEXO.",
+    title: "Padronize as opções usadas pela rede",
+    when:
+      "Antes de cadastrar dados recorrentes ou quando uma opção precisa ser corrigida, inativada ou excluída.",
   },
-];
-
-const whenToUse: Record<string, string> = {
-  actions:
-    "quando um problema precisa de responsável, prazo e acompanhamento até a conclusão.",
-  audits:
-    "quando for necessário verificar uma unidade com um modelo de checklist e registrar evidências.",
-  checklists:
-    "quando uma rotina de verificação precisar ser repetida de maneira padronizada.",
-  imports:
-    "sempre que houver uma nova planilha comercial aprovada para entrar na análise da rede.",
-  indicators:
-    "quando for preciso analisar o desempenho comercial dentro de um período específico.",
-  overview:
-    "no início da rotina de gestão ou sempre que quiser identificar prioridades rapidamente.",
-  ranking:
-    "quando for preciso comparar unidades e investigar diferenças de desempenho.",
-  registries:
-    "antes de criar muitos registros com as mesmas categorias ou responsáveis.",
-  starting:
-    "na primeira vez que acessar o NEXO ou ao orientar outra pessoa na navegação.",
-  stores:
-    "quando uma unidade for aberta, atualizada, inativada ou precisar ser encontrada no cadastro.",
-  visits:
-    "quando for preciso planejar uma ida à unidade, registrar achados ou acompanhar os próximos passos de campo.",
-  maintenance:
-    "quando houver um problema físico, estrutural ou de equipamento que precise de prioridade, prazo e acompanhamento até a resolução.",
-  documents:
-    "quando for necessário guardar um documento da unidade ou anexar uma evidência a um trabalho operacional.",
-  suppliers:
-    "quando a rede precisar centralizar um prestador, seus contatos e o histórico de uso em manutenções.",
-  agenda:
-    "no planejamento diário ou semanal, para saber quais unidades precisam de visita e abrir o trabalho de cada dia.",
-};
-
-const topicOrder = [
-  "starting", "imports", "overview", "stores", "actions", "audits", "agenda",
-  "visits", "maintenance", "documents", "suppliers", "checklists", "registries",
-  "indicators", "ranking",
+  {
+    actionLabel: "Abrir Histórico",
+    dataFlow:
+      "Alterações rastreadas ficam na linha do tempo. Itens com soft delete aparecem em Excluídos até serem restaurados ou removidos definitivamente.",
+    how: [
+      "Use a linha do tempo para identificar o que mudou e quando.",
+      "Abra Excluídos para localizar um item removido das telas normais.",
+      "Escolha Restaurar para devolver o item ao uso, desde que não exista conflito.",
+      "Escolha Excluir permanentemente somente após conferir dependências e confirmar sua identidade.",
+    ],
+    href: "/historico",
+    id: "history",
+    impacts: [
+      "Restaurar devolve o registro às telas normais.",
+      "Excluir permanentemente remove o registro de forma definitiva e pode ser impedido quando existem vínculos que precisam ser preservados.",
+    ],
+    label: "Histórico",
+    purpose:
+      "Consultar alterações, recuperar itens excluídos e controlar a exclusão definitiva protegida.",
+    title: "Recupere antes de remover definitivamente",
+    when:
+      "Quando precisar entender uma mudança, desfazer uma exclusão ou encerrar definitivamente um registro.",
+  },
+  {
+    actionLabel: "Abrir Meu perfil",
+    dataFlow:
+      "As alterações de e-mail e senha são feitas na conta autenticada do próprio usuário; função e histórico permanecem ligados ao mesmo identificador.",
+    how: [
+      "Confira nome, tipo de acesso e e-mail atual.",
+      "Para trocar o e-mail, informe o novo endereço e siga a confirmação solicitada pelo serviço de acesso.",
+      "Para trocar a senha, confirme a senha atual e defina a nova.",
+    ],
+    href: "/perfil",
+    id: "profile",
+    impacts: [
+      "Muda apenas a forma de entrar, sem criar outra conta ou trocar a função ADMIN/USER.",
+      "Se a confirmação de e-mail estiver habilitada, a troca só termina após a confirmação recebida.",
+    ],
+    label: "Perfil",
+    purpose:
+      "Permitir que cada pessoa consulte seus dados de acesso e altere o próprio e-mail ou senha com segurança.",
+    title: "Cuide do seu próprio acesso",
+    when:
+      "Quando precisar atualizar o e-mail de login, trocar a senha ou conferir o tipo de acesso.",
+  },
+  {
+    actionLabel: "Abrir Gestão de usuários",
+    dataFlow:
+      "O ADMIN cria a conta USER sem enviar e-mail automático. O link gerado é compartilhado manualmente e leva o usuário a definir a primeira senha.",
+    how: [
+      "Somente ADMIN acessa esta área e cria usuários; não existe cadastro público.",
+      "Informe nome e e-mail para criar uma conta com acesso USER.",
+      "Copie o link de primeiro acesso e envie pelo canal de sua preferência.",
+      "O usuário abre o link e define a própria senha. Até isso acontecer, o status fica Aguardando senha.",
+      "Gere um novo link se o anterior expirar; exclua apenas contas USER que realmente não devem acessar.",
+    ],
+    href: "/perfil/usuarios",
+    id: "users",
+    impacts: [
+      "ADMIN administra usuários e configurações; USER usa as rotinas permitidas sem ganhar poderes administrativos.",
+      "A definição da senha ativa o acesso sem trocar o identificador, perfil ou função da pessoa.",
+    ],
+    label: "Gestão de usuários",
+    purpose:
+      "Dar acesso individual às pessoas da rede sem permitir cadastro aberto ao público.",
+    title: "Crie a conta e compartilhe o primeiro acesso",
+    when:
+      "Quando uma pessoa precisar entrar no NEXO ou quando um link de primeiro acesso precisar ser renovado.",
+  },
 ];
 
 export function TutorialGuide() {
-  const [activeId, setActiveId] = useState("starting");
+  const [activeId, setActiveId] = useState("overview");
   const active = topics.find((topic) => topic.id === activeId) ?? topics[0];
-  const orderedTopics = [...topics].sort(
-    (left, right) => topicOrder.indexOf(left.id) - topicOrder.indexOf(right.id),
-  );
   if (!active) return null;
 
   return (
-    <div className="mt-7 grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="mt-7 grid gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <nav
         aria-label="Seções do tutorial"
         className="overflow-x-auto lg:overflow-visible"
       >
         <div className="flex min-w-max gap-1 lg:grid lg:min-w-0">
-          {orderedTopics.map((topic) => (
+          {topics.map((topic) => (
             <button
               aria-current={active.id === topic.id ? "step" : undefined}
               className={`rounded-control min-h-10 px-3 text-left text-sm font-bold transition-colors ${active.id === topic.id ? "bg-accent-soft text-primary" : "text-ink-muted hover:bg-surface-muted hover:text-ink"}`}
@@ -297,6 +435,7 @@ export function TutorialGuide() {
           ))}
         </div>
       </nav>
+
       <Card className="p-5 sm:p-7">
         <p className="text-accent text-[11px] font-bold tracking-[0.12em] uppercase">
           {active.label}
@@ -304,31 +443,52 @@ export function TutorialGuide() {
         <h2 className="text-ink mt-2 text-xl font-bold tracking-[-0.02em]">
           {active.title}
         </h2>
-        <p className="text-ink-muted mt-3 max-w-2xl text-sm leading-6">
-          {active.intro}
-        </p>
-        <p className="border-primary-soft text-ink-muted mt-4 border-l-2 pl-3 text-sm leading-6">
-          <span className="text-ink font-bold">Quando usar: </span>
-          {whenToUse[active.id]}
-        </p>
-        <ol className="mt-6 grid gap-3">
-          {active.steps.map((step, index) => (
-            <li className="flex gap-3 text-sm leading-6" key={step}>
-              <span className="bg-accent-soft text-primary grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold">
-                {index + 1}
-              </span>
-              <span className="text-ink">{step}</span>
-            </li>
-          ))}
-        </ol>
+
+        <TutorialSection title="Para que serve">
+          <p>{active.purpose}</p>
+        </TutorialSection>
+        <TutorialSection title="Quando usar">
+          <p>{active.when}</p>
+        </TutorialSection>
+        <TutorialSection title="Como usar">
+          <ol className="grid gap-2.5">
+            {active.how.map((step, index) => (
+              <li className="flex gap-3" key={step}>
+                <span className="bg-accent-soft text-primary grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold">
+                  {index + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </TutorialSection>
+        <TutorialSection title="Para onde o dado vai">
+          <p>{active.dataFlow}</p>
+        </TutorialSection>
+        <TutorialSection title="O que impacta em outras telas">
+          <ul className="grid list-disc gap-2 pl-5">
+            {active.impacts.map((impact) => (
+              <li key={impact}>{impact}</li>
+            ))}
+          </ul>
+        </TutorialSection>
+
         <Link
           className="rounded-control bg-accent hover:bg-accent-hover mt-7 inline-flex min-h-10 items-center px-4 text-sm font-bold text-white"
           href={active.href}
         >
-          {active.actionLabel ??
-            `Abrir ${active.label === "Começando" ? "Início" : active.label}`}
+          {active.actionLabel ?? `Abrir ${active.label}`}
         </Link>
       </Card>
     </div>
+  );
+}
+
+function TutorialSection({ children, title }: { children: ReactNode; title: string }) {
+  return (
+    <section className="border-line mt-5 border-t pt-5">
+      <h3 className="text-ink text-sm font-bold">{title}</h3>
+      <div className="text-ink-muted mt-2 text-sm leading-6">{children}</div>
+    </section>
   );
 }

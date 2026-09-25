@@ -17,6 +17,7 @@ function store(id: string, code: string, isActive = true): Store {
     city: "Fortaleza",
     code,
     created_at: "2026-09-01T10:00:00.000Z",
+    deleted_at: null,
     employees_count: 4,
     id,
     is_active: isActive,

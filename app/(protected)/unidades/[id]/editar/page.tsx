@@ -8,6 +8,11 @@ import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { StoreForm } from "@/modules/stores/ui/store-form";
+import {
+  listActiveStorePropertyTypes,
+  listActiveStoreUnitTypes,
+  withCurrentStoreClassification,
+} from "@/services/registries/general-registries.service";
 import { getStoreById } from "@/services/stores/store.service";
 
 export const metadata: Metadata = { title: "Editar unidade" };
@@ -16,7 +21,11 @@ type EditUnitPageProps = { params: Promise<{ id: string }> };
 
 export default async function EditUnitPage({ params }: EditUnitPageProps) {
   const { id } = await params;
-  const result = await getStoreById(id);
+  const [result, unitTypes, propertyTypes] = await Promise.all([
+    getStoreById(id),
+    listActiveStoreUnitTypes(),
+    listActiveStorePropertyTypes(),
+  ]);
 
   if (!result.success && result.kind === "not_found") {
     notFound();
@@ -68,7 +77,18 @@ export default async function EditUnitPage({ params }: EditUnitPageProps) {
         title={`Editar ${store.name}`}
       />
 
-      <StoreForm mode="edit" store={store} />
+      <StoreForm
+        mode="edit"
+        propertyTypes={withCurrentStoreClassification(
+          propertyTypes.success ? propertyTypes.records : [],
+          store.ownership_type,
+        )}
+        store={store}
+        unitTypes={withCurrentStoreClassification(
+          unitTypes.success ? unitTypes.records : [],
+          store.unit_type,
+        )}
+      />
     </PageContainer>
   );
 }

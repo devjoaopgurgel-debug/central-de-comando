@@ -14,9 +14,20 @@ describe("serviço de exclusão permanente", () => {
     await expect(permanentlyDeleteRecords({ actorUserId: "user", items: [{ entity_id: "id", entity_type: "action_plan" }] })).resolves.toEqual({ deletedCount: 2, success: true });
     expect(rpc).toHaveBeenCalledWith("permanently_delete_soft_deleted_records", { p_actor_user_id: "user", p_items: [{ entity_id: "id", entity_type: "action_plan" }] });
   });
-  it("não oculta ausência da chave secreta", async () => {
+  it("não expõe detalhes técnicos quando a configuração privilegiada falha", async () => {
     mocks.createSecretClient.mockImplementation(() => { throw new Error("SUPABASE_SECRET_KEY ausente"); });
-    await expect(permanentlyDeleteRecords({ actorUserId: "user", items: [] })).resolves.toMatchObject({ success: false, message: "SUPABASE_SECRET_KEY ausente" });
+    await expect(permanentlyDeleteRecords({ actorUserId: "user", items: [] })).resolves.toEqual({
+      message: "Não foi possível concluir a exclusão permanente. Verifique a configuração do servidor e tente novamente.",
+      success: false,
+    });
+  });
+  it("retorna falha amigável quando a RPC rejeita a operação", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: "erro interno" } });
+    mocks.createSecretClient.mockReturnValue({ rpc });
+    await expect(permanentlyDeleteRecords({ actorUserId: "user", items: [{ entity_id: "id", entity_type: "action_plan" }] })).resolves.toEqual({
+      message: "Não foi possível excluir permanentemente os itens selecionados.",
+      success: false,
+    });
   });
   it("limpa apenas os eventos selecionados quando clearAll é falso", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: 1, error: null });

@@ -11,9 +11,9 @@ import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
-  STORE_OWNERSHIP_TYPE_LABELS,
+  storeOwnershipTypeLabel,
   STORE_STATUS_META,
-  STORE_UNIT_TYPE_LABELS,
+  storeUnitTypeLabel,
 } from "@/modules/stores/domain/store";
 import { DeleteStoreDialog } from "@/modules/stores/ui/delete-store-dialog";
 import { StoreLogoManager } from "@/modules/stores/ui/store-logo-manager";
@@ -217,11 +217,11 @@ export default async function UnitPage({
               <DetailItem label="Gerente" value={store.manager_name} />
               <DetailItem
                 label="Tipo de unidade"
-                value={STORE_UNIT_TYPE_LABELS[store.unit_type]}
+                value={storeUnitTypeLabel(store.unit_type)}
               />
               <DetailItem
                 label="Propriedade"
-                value={STORE_OWNERSHIP_TYPE_LABELS[store.ownership_type]}
+                value={storeOwnershipTypeLabel(store.ownership_type)}
               />
               <DetailItem
                 label="Data de abertura"

@@ -42,4 +42,13 @@ describe("ações protegidas de exclusão permanente", () => {
     await expect(permanentlyDeleteRecordsAction([{ entity_id: "item", entity_type: "action_plan" }], "senha")).resolves.toMatchObject({ success: false });
     expect(mocks.permanentlyDeleteRecords).not.toHaveBeenCalled();
   });
+  it("encerra com mensagem amigável quando o backend lança uma exceção", async () => {
+    mocks.verifyCurrentUserPassword.mockResolvedValue(true);
+    mocks.permanentlyDeleteRecords.mockRejectedValue(new Error("detalhe interno sensível"));
+
+    await expect(permanentlyDeleteRecordsAction([{ entity_id: "item", entity_type: "action_plan" }], "senha")).resolves.toEqual({
+      message: "Não foi possível concluir a exclusão permanente. Tente novamente.",
+      success: false,
+    });
+  });
 });

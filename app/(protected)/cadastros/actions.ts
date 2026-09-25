@@ -5,8 +5,10 @@ import { revalidatePath } from "next/cache";
 import {
   createCategory,
   createResponsible,
+  createStoreClassification,
   updateCategory,
   updateResponsible,
+  updateStoreClassification,
 } from "@/services/registries/general-registries.service";
 import {
   createVisitType,
@@ -25,10 +27,36 @@ import {
   updateSupplierCategory,
 } from "@/services/suppliers/suppliers.service";
 
+type BasicCategoryType = "action" | "checklist";
 type CategoryType =
-  "action" | "checklist" | "visit" | "maintenance" | "document" | "supplier";
-const categoryTable = (type: CategoryType) =>
+  | BasicCategoryType
+  | "visit"
+  | "maintenance"
+  | "document"
+  | "supplier"
+  | "unit"
+  | "property";
+const categoryTable = (type: BasicCategoryType) =>
   type === "action" ? "action_categories" : "checklist_categories";
+
+function revalidateCategoryConsumers(type: CategoryType) {
+  revalidatePath("/cadastros");
+  if (type === "document") revalidatePath("/documentos/novo");
+  if (type === "unit" || type === "property") {
+    revalidatePath("/unidades/nova");
+    revalidatePath("/unidades");
+    return;
+  }
+  revalidatePath(
+    type === "action"
+      ? "/acoes/nova"
+      : type === "checklist"
+        ? "/checklists/novo"
+        : type === "visit"
+          ? "/visitas/nova"
+          : "/manutencoes/nova",
+  );
+}
 
 export async function createCategoryAction(
   type: CategoryType,
@@ -40,18 +68,11 @@ export async function createCategoryAction(
   else if (type === "maintenance") await createMaintenanceType(name);
   else if (type === "document") await createDocumentCategory(name);
   else if (type === "supplier") await createSupplierCategory(name);
+  else if (type === "unit") await createStoreClassification("unit", name);
+  else if (type === "property")
+    await createStoreClassification("property", name);
   else await createCategory(categoryTable(type), name);
-  revalidatePath("/cadastros");
-  if (type === "document") revalidatePath("/documentos/novo");
-  revalidatePath(
-    type === "action"
-      ? "/acoes/nova"
-      : type === "checklist"
-        ? "/checklists/novo"
-        : type === "visit"
-          ? "/visitas/nova"
-          : "/manutencoes/nova",
-  );
+  revalidateCategoryConsumers(type);
 }
 
 export async function updateCategoryAction(
@@ -65,18 +86,12 @@ export async function updateCategoryAction(
   else if (type === "maintenance") await updateMaintenanceType(id, { name });
   else if (type === "document") await updateDocumentCategory(id, { name });
   else if (type === "supplier") await updateSupplierCategory(id, { name });
+  else if (type === "unit")
+    await updateStoreClassification("unit", id, { name });
+  else if (type === "property")
+    await updateStoreClassification("property", id, { name });
   else await updateCategory(categoryTable(type), id, { name });
-  revalidatePath("/cadastros");
-  if (type === "document") revalidatePath("/documentos/novo");
-  revalidatePath(
-    type === "action"
-      ? "/acoes/nova"
-      : type === "checklist"
-        ? "/checklists/novo"
-        : type === "visit"
-          ? "/visitas/nova"
-          : "/manutencoes/nova",
-  );
+  revalidateCategoryConsumers(type);
 }
 
 export async function setCategoryStatusAction(
@@ -91,18 +106,12 @@ export async function setCategoryStatusAction(
     await updateDocumentCategory(id, { is_active: isActive });
   else if (type === "supplier")
     await updateSupplierCategory(id, { is_active: isActive });
+  else if (type === "unit")
+    await updateStoreClassification("unit", id, { is_active: isActive });
+  else if (type === "property")
+    await updateStoreClassification("property", id, { is_active: isActive });
   else await updateCategory(categoryTable(type), id, { is_active: isActive });
-  revalidatePath("/cadastros");
-  if (type === "document") revalidatePath("/documentos/novo");
-  revalidatePath(
-    type === "action"
-      ? "/acoes/nova"
-      : type === "checklist"
-        ? "/checklists/novo"
-        : type === "visit"
-          ? "/visitas/nova"
-          : "/manutencoes/nova",
-  );
+  revalidateCategoryConsumers(type);
 }
 
 export async function createResponsibleAction(formData: FormData) {

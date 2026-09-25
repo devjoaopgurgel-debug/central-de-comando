@@ -26,6 +26,7 @@ export function RecordDeleteDialog({ entityType, id, name, reinforced = false }:
     dispatch("cancel");
     window.sessionStorage.setItem("nexo:deletion-feedback", "Item excluído. Você pode restaurá-lo em Histórico.");
     router.replace(state.destination);
+    router.refresh();
   }, [router, state.destination]);
 
   return <>

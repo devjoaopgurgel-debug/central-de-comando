@@ -1,6 +1,6 @@
 "use server";
 
-import { getApplicationUrl } from "@/services/auth/user-profiles.service";
+import { getApplicationUrl } from "@/config/application-url";
 import { createClient } from "@/lib/supabase/server";
 import { passwordRecoverySchema } from "@/schemas/user-account.schema";
 

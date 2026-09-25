@@ -6,6 +6,7 @@ export const HISTORY_ENTITY_LABELS = {
   document: "Documento", document_category: "Categoria de documento", field_visit: "Visita", maintenance_request: "Manutenção",
   data_import: "Importação",
   maintenance_type: "Tipo de manutenção", responsible: "Responsável", store: "Unidade", supplier: "Fornecedor",
+  store_property_type: "Tipo de propriedade", store_unit_type: "Tipo de unidade",
   supplier_category: "Categoria de fornecedor", visit_type: "Tipo de visita",
 } as const;
 
@@ -17,7 +18,8 @@ export const HISTORY_DELETE_DESTINATIONS: Record<HistoryEntityType, string> = {
   checklist_template_item: "/checklists", document: "/documentos", document_category: "/cadastros",
   data_import: "/importacoes",
   field_visit: "/visitas", maintenance_request: "/manutencoes", maintenance_type: "/cadastros",
-  responsible: "/cadastros", store: "/unidades", supplier: "/fornecedores",
+  responsible: "/cadastros", store: "/unidades", store_property_type: "/cadastros",
+  store_unit_type: "/cadastros", supplier: "/fornecedores",
   supplier_category: "/cadastros", visit_type: "/cadastros",
 };
 

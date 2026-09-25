@@ -13,6 +13,8 @@ import {
   listActionCategories,
   listChecklistCategories,
   listResponsibles,
+  listStorePropertyTypes,
+  listStoreUnitTypes,
 } from "@/services/registries/general-registries.service";
 import { listVisitTypes } from "@/services/visits/field-visits.service";
 import { listMaintenanceTypes } from "@/services/maintenance/maintenance.service";
@@ -28,6 +30,8 @@ export default async function GeneralRegistriesPage() {
     maintenanceTypes,
     documentCategories,
     supplierCategories,
+    storeUnitTypes,
+    storePropertyTypes,
   ] = await Promise.all([
     listActionCategories(),
     listChecklistCategories(),
@@ -36,6 +40,8 @@ export default async function GeneralRegistriesPage() {
     listMaintenanceTypes(),
     listDocumentCategories(),
     listSupplierCategories(),
+    listStoreUnitTypes(),
+    listStorePropertyTypes(),
   ]);
   return (
     <PageContainer size="wide">
@@ -63,6 +69,12 @@ export default async function GeneralRegistriesPage() {
         }
         supplierCategories={
           supplierCategories.success ? supplierCategories.records : []
+        }
+        storePropertyTypes={
+          storePropertyTypes.success ? storePropertyTypes.records : []
+        }
+        storeUnitTypes={
+          storeUnitTypes.success ? storeUnitTypes.records : []
         }
       />
     </PageContainer>

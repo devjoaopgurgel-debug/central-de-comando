@@ -6,6 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 type Category = Database["public"]["Tables"]["action_categories"]["Row"];
 export type Responsible =
   Database["public"]["Tables"]["responsibles"]["Row"];
+export type StoreClassification =
+  Database["public"]["Tables"]["store_unit_types"]["Row"];
+export type StoreClassificationKind = "property" | "unit";
+
+const storeClassificationTable = (type: StoreClassificationKind) =>
+  type === "unit" ? "store_unit_types" : "store_property_types";
 
 const unavailable = (message = "Cadastros Gerais está indisponível no momento.") => ({
   message,
@@ -35,6 +41,109 @@ async function listCategories(table: "action_categories" | "checklist_categories
 export const listActionCategories = () => listCategories("action_categories");
 export const listChecklistCategories = () =>
   listCategories("checklist_categories");
+
+async function listStoreClassifications(
+  type: StoreClassificationKind,
+  onlyActive: boolean,
+) {
+  const supabase = await client();
+  if (!supabase) return unavailable();
+  let query = supabase
+    .from(storeClassificationTable(type))
+    .select("*")
+    .is("deleted_at", null);
+  if (onlyActive) query = query.eq("is_active", true);
+  const { data, error } = await query
+    .order("is_active", { ascending: false })
+    .order("name", { ascending: true });
+  return error
+    ? unavailable()
+    : {
+        records: (data ?? []) as StoreClassification[],
+        success: true as const,
+      };
+}
+
+export const listStoreUnitTypes = () =>
+  listStoreClassifications("unit", false);
+export const listStorePropertyTypes = () =>
+  listStoreClassifications("property", false);
+export const listActiveStoreUnitTypes = () =>
+  listStoreClassifications("unit", true);
+export const listActiveStorePropertyTypes = () =>
+  listStoreClassifications("property", true);
+
+export async function createStoreClassification(
+  type: StoreClassificationKind,
+  name: string,
+) {
+  const supabase = await client();
+  if (!supabase) return unavailable();
+  const { error } = await supabase
+    .from(storeClassificationTable(type))
+    .insert({ name });
+  return error
+    ? unavailable(
+        error.code === "23505"
+          ? "Já existe um tipo ativo com este nome."
+          : "Não foi possível salvar este tipo.",
+      )
+    : { success: true as const };
+}
+
+export async function updateStoreClassification(
+  type: StoreClassificationKind,
+  id: string,
+  values: { is_active?: boolean; name?: string },
+) {
+  const supabase = await client();
+  if (!supabase) return unavailable();
+  const { error } = await supabase
+    .from(storeClassificationTable(type))
+    .update(values)
+    .eq("id", id);
+  return error
+    ? unavailable(
+        error.code === "23505"
+          ? "Já existe um tipo ativo com este nome."
+          : "Não foi possível atualizar este tipo.",
+      )
+    : { success: true as const };
+}
+
+export async function isActiveStoreClassification(
+  type: StoreClassificationKind,
+  name: string,
+) {
+  const supabase = await client();
+  if (!supabase) return false;
+  const { data, error } = await supabase
+    .from(storeClassificationTable(type))
+    .select("id")
+    .eq("name", name)
+    .eq("is_active", true)
+    .is("deleted_at", null)
+    .maybeSingle();
+  return !error && Boolean(data);
+}
+
+export function withCurrentStoreClassification(
+  records: StoreClassification[],
+  currentName: string,
+) {
+  if (records.some((record) => record.name === currentName)) return records;
+  return [
+    {
+      created_at: "",
+      deleted_at: null,
+      id: `current:${currentName}`,
+      is_active: false,
+      name: currentName,
+      updated_at: "",
+    },
+    ...records,
+  ];
+}
 
 export async function listResponsibles() {
   const supabase = await client();

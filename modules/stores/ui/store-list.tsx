@@ -14,7 +14,7 @@ import { DeleteStoreDialog } from "@/modules/stores/ui/delete-store-dialog";
 import type { Store } from "@/modules/stores/domain/store";
 import {
   STORE_STATUS_META,
-  STORE_UNIT_TYPE_LABELS,
+  storeUnitTypeLabel,
 } from "@/modules/stores/domain/store";
 import { formatDateTime } from "@/utils/format";
 
@@ -115,7 +115,7 @@ export function StoreList({
                     {store.manager_name}
                   </td>
                   <td className="text-ink-muted px-4 py-4 text-xs whitespace-nowrap">
-                    {STORE_UNIT_TYPE_LABELS[store.unit_type]}
+                    {storeUnitTypeLabel(store.unit_type)}
                   </td>
                   <td className="px-4 py-4">
                     <div className="grid justify-items-start gap-1.5">
@@ -189,7 +189,7 @@ export function StoreList({
                   <dt className="sr-only">Cidade</dt>
                   <dd>
                     {store.city}/{store.state} ·{" "}
-                    {STORE_UNIT_TYPE_LABELS[store.unit_type]}
+                    {storeUnitTypeLabel(store.unit_type)}
                   </dd>
                 </div>
                 <div className="flex items-center gap-2">

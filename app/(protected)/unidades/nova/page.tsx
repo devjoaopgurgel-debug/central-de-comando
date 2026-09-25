@@ -5,12 +5,20 @@ import Link from "next/link";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { StoreForm } from "@/modules/stores/ui/store-form";
+import {
+  listActiveStorePropertyTypes,
+  listActiveStoreUnitTypes,
+} from "@/services/registries/general-registries.service";
 import { suggestNextStoreCode } from "@/services/stores/store.service";
 
 export const metadata: Metadata = { title: "Nova unidade" };
 
 export default async function NewUnitPage() {
-  const suggestedCode = await suggestNextStoreCode();
+  const [suggestedCode, unitTypes, propertyTypes] = await Promise.all([
+    suggestNextStoreCode(),
+    listActiveStoreUnitTypes(),
+    listActiveStorePropertyTypes(),
+  ]);
 
   return (
     <PageContainer size="form">
@@ -28,7 +36,12 @@ export default async function NewUnitPage() {
         title="Nova unidade"
       />
 
-      <StoreForm mode="create" suggestedCode={suggestedCode} />
+      <StoreForm
+        mode="create"
+        propertyTypes={propertyTypes.success ? propertyTypes.records : []}
+        suggestedCode={suggestedCode}
+        unitTypes={unitTypes.success ? unitTypes.records : []}
+      />
     </PageContainer>
   );
 }

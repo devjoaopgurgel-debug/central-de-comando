@@ -41,6 +41,19 @@ describe("storeFormSchema", () => {
     }
   });
 
+  it("aceita tipos administrados em Cadastros Gerais", () => {
+    const result = storeFormSchema.parse({
+      ...validStoreForm,
+      ownership_type: "Alugada",
+      unit_type: "Loja de aeroporto",
+    });
+
+    expect(result).toMatchObject({
+      ownership_type: "Alugada",
+      unit_type: "Loja de aeroporto",
+    });
+  });
+
   it("rejeita campos obrigatórios vazios", () => {
     const result = storeFormSchema.safeParse({
       ...validStoreForm,

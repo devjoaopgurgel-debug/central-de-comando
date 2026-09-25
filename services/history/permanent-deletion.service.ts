@@ -20,8 +20,8 @@ export async function permanentlyDeleteRecords(input: {
     return error || typeof data !== "number"
       ? failure("Não foi possível excluir permanentemente os itens selecionados.")
       : { deletedCount: data, success: true as const };
-  } catch (error) {
-    return failure(error instanceof Error ? error.message : "Não foi possível concluir a exclusão permanente.");
+  } catch {
+    return failure("Não foi possível concluir a exclusão permanente. Verifique a configuração do servidor e tente novamente.");
   }
 }
 
@@ -39,8 +39,8 @@ export async function permanentlyDeleteDocument(input: { actorUserId: string; do
     return storage.error
       ? { cleanupPending: true, success: true as const }
       : { cleanupPending: false, success: true as const };
-  } catch (error) {
-    return failure(error instanceof Error ? error.message : "Não foi possível concluir a exclusão permanente.");
+  } catch {
+    return failure("Não foi possível concluir a exclusão permanente. Verifique a configuração do servidor e tente novamente.");
   }
 }
 
@@ -55,7 +55,7 @@ export async function purgeChangeHistory(input: { actorUserId: string; clearAll?
     return error || typeof data !== "number"
       ? failure("Não foi possível limpar o histórico de atividades.")
       : { deletedCount: data, success: true as const };
-  } catch (error) {
-    return failure(error instanceof Error ? error.message : "Não foi possível limpar o histórico de atividades.");
+  } catch {
+    return failure("Não foi possível limpar o histórico de atividades. Verifique a configuração do servidor e tente novamente.");
   }
 }
